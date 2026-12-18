@@ -12,13 +12,11 @@ const usage =
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
-  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm'
-  const result = spawnSync(npm, args, {
-    cwd: dir,
-    shell: process.platform === 'win32',
-    windowsHide: true,
-    stdio: 'inherit',
-  })
+  const options = { cwd: dir, windowsHide: true, stdio: 'inherit' }
+  // Windows ships npm as a batch file. Only the fixed install command goes to the shell.
+  const result = process.platform === 'win32'
+    ? spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true })
+    : spawnSync('npm', args, options)
   if (result.status !== 0)
     throw Error('Install failed. Check Node 22+, npm, registry and network access.')
 }
