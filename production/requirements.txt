@@ -1,0 +1,4 @@
+-r voice-requirements.txt
+opencv-python-headless==4.14.0.94
+websockets==17.4
+faster-whisper==1.2.1

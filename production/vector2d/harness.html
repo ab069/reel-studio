@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- Unit harness: render_units.py navigates here once, then per unit calls
+     window.loadScene(sceneSource) and window.seek(t) frame by frame.
+     A scene file assigns window.SCENE = { dur, build(svg, V2), seek(t, ctx) };
+     build() returns ctx (rigs/props) that seek() poses. No captions here â€”
+     pipeline.py adds captions/VO at assembly. -->
+<meta charset="utf-8">
+<style>html,body{margin:0;padding:0;background:#000}svg{display:block}</style>
+<svg id="stage" width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg"></svg>
+<script src="rig.js"></script>
+<script>
+'use strict';
+let CTX = null;
+window.loadScene = function (src) {
+  window.SCENE = null;
+  (0, eval)(src);                       // scene assigns window.SCENE
+  if (!window.SCENE || typeof window.SCENE.seek !== 'function' || !(window.SCENE.dur > 0))
+    throw new Error('scene must set window.SCENE = {dur>0, build, seek}');
+  const svg = document.getElementById('stage');
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  V2.resetRigs();
+  CTX = window.SCENE.build ? window.SCENE.build(svg, V2) : {};
+  window.seek(0);
+  return window.SCENE.dur;
+};
+window.seek = t => { V2.setNow(t); window.SCENE.seek(t, CTX); };
+// geometry asserts (grounding, caption band, overlaps); renderer samples this
+window.checkGeometry = t => V2.checkGeometry(t);
+</script>
