@@ -181,7 +181,7 @@ function explainer({ g, beat, u, i, b, t }) {
 const scenes = { story, match, count, puzzle, explainer }
 
 // Shared stage uses 540 by 960 units, with action between y=250 and y=660.
-function frame(canvas, b, t, custom) {
+function frame(canvas, b, t, custom, prepared=false) {
   const g = canvas.getContext('2d'),
     wide = b.format === 'wide',
     width = wide ? 960 : 540
@@ -192,8 +192,22 @@ function frame(canvas, b, t, custom) {
   g.save()
   g.scale(canvas.width / width, canvas.width / width)
   g.lineJoin = g.lineCap = 'round'
+  if(b.type==='orbit' && !custom){
+    const h=wide?540:960
+    if(!prepared)require('../orbit/backend.cjs').paint(canvas,t)
+    const shade=g.createLinearGradient(0,0,0,h)
+    for(const [pos,color] of [[0,'#040921cd'],[.3,'#04092100'],[.65,'#04092100'],[1,'#040921f0']])shade.addColorStop(pos,color)
+    g.fillStyle=shade;g.fillRect(0,0,width,h)
+    g.shadowColor='#030619';g.shadowBlur=8
+    words(g,b.title,width/2,h*.12,width*.84,wide?32:41,'white')
+    words(g,beat.caption,width/2,h*.83,width*.83,wide?26:30,'white',3,'StudioBold')
+    box(g,width*.14,h*.935,width*.72,4,2,'#ffffff48')
+    box(g,width*.14,h*.935,width*.72*p,4,2,b.accent)
+    g.restore();return
+  }
   const bg = g.createLinearGradient(0, 0, width, wide ? 540 : 960)
   const colors = {
+    orbit:["#111827","#060b20"],
     story: ['#663592', '#45275f'],
     match: ['#1f999b', '#06476a'],
     count: ['#304fba', '#191f59'],

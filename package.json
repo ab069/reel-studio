@@ -8,10 +8,13 @@
     "start": "node go.cjs",
     "test": "node --test tests/*.test.cjs"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
-    "@napi-rs/canvas": "1.2.1",
     "@ffmpeg-installer/ffmpeg": "1.1.0",
-    "@ffprobe-installer/ffprobe": "2.1.2"
+    "@ffprobe-installer/ffprobe": "2.1.2",
+    "@napi-rs/canvas": "1.2.1",
+    "puppeteer-core": "24.43.1"
   }
 }

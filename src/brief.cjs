@@ -41,6 +41,7 @@ const types = {
       'The orange dots are equal.',
     ],
   },
+  orbit: {name:'Orbit · 3D', title:'A world of rings', style:'062', lines:['A moon sweeps into view.','Watch the rings tilt.','Follow the shadow.','Back into orbit.']},
   explainer: {
     name: 'Kinetic text explainer',
     title: 'A better first draft',
@@ -54,6 +55,7 @@ function text(value, limit, label) {
 }
 function validate(b) {
   if (!Object.hasOwn(types, b.type)) throw Error('Choose a listed video type.')
+  if(b.device!==undefined && !['auto','cpu','gpu'].includes(b.device))throw Error('Choose auto, cpu or gpu.')
   text(b.title, 56, 'Title')
   if (!['wide', 'vertical'].includes(b.format)) throw Error('Choose wide or vertical.')
   if (!Number.isInteger(b.duration) || b.duration < 8 || b.duration > 300)
@@ -87,6 +89,7 @@ function draft(opts, refs = []) {
   )
   return validate({
     type: opts.type,
+    ...(opts.type==='orbit'?{device:opts.device||'auto'}:{}),
     title: opts.title || kind.title,
     duration,
     format: opts.format || (wide ? 'wide' : 'vertical'),

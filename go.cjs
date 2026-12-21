@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [demo | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor]'
+  'node go.cjs [ui | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -204,14 +204,14 @@ async function menu() {
     console.log('\nREEL STUDIO\nWhat would you like to make?')
     const keys = Object.keys(types)
     keys.forEach((key, i) => console.log('  ' + (i + 1) + '  ' + types[key].name))
-    console.log('  6  Open the advanced studio in a browser')
+    console.log('  7  Open the advanced studio in a browser')
     const answer = await ask('Choose a number [1] ')
-    if (answer === '6') {
+    if (answer === '7') {
       setupEngine()
       return launch(['server/server.mjs'])
     }
     const type = keys[Number(answer || 1) - 1]
-    if (!type) throw Error('Choose a number from 1 through 6.')
+    if (!type) throw Error('Choose a number from 1 through 7.')
     const sample = await ask('Local sample video paths separated by ; or press Enter to skip ')
     await start(
       { type },
@@ -234,6 +234,7 @@ async function main() {
   } = parseArgs({
     allowPositionals: true,
     options: {
+      device:{type:'string'},
       sample: { type: 'string', multiple: true },
       quality: { type: 'string' },
       title: { type: 'string' },
@@ -251,6 +252,7 @@ async function main() {
     return launch(['server/server.mjs'])
   }
   if (!fs.existsSync(path.join(__dirname, 'node_modules', '@napi-rs', 'canvas'))) install(__dirname)
+  if(cmd==='ui')return require('./studio/server.cjs').start()
   if (!cmd || cmd === 'go') return menu()
   if (cmd === 'doctor') {
     const { ffmpeg, ffprobe, run } = require('./src/media.cjs')
