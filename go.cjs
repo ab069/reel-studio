@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware] | clip JOB.json [--go] | storyboard BOARD.json [--go] | character [add NAME "LOOK"] | clip-get MODEL REQUEST_ID | posting ID]'
+  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware] | clip JOB.json [--go] | storyboard BOARD.json [--go] | character [add NAME "LOOK"] | clip-get MODEL REQUEST_ID | posting ID | review ID/EXPORT]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -365,6 +365,14 @@ async function main() {
   if (cmd === 'voice') return narrate(locate(args[0]), flags.fit)
   const { proof, check } = require('./src/render.cjs')
   if (cmd === 'check') return console.log(check(locate(args[0], true)))
+  if (cmd === 'review') {
+    locate(args[0], true)
+    const out = await require('./src/review.cjs').review(path.join(projects, args[0]))
+    for (const f of out.findings) console.log(`${f.severity} ${f.t ?? '?'}s: ${f.issue} -> ${f.fix}`)
+    console.log('Review ' + out.verdict + '. Saved review.json next to the MP4.')
+    if (out.verdict === 'fail') process.exitCode = 1
+    return
+  }
   if (cmd === 'posting') {
     const folder = locate(args[0]),
       file = path.join(folder, 'posting.txt')
