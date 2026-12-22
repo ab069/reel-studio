@@ -19,7 +19,7 @@ function install(dir) {
       ? spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true })
       : spawnSync('npm', args, options)
   if (result.status !== 0)
-    throw Error('Install failed. Check Node 22+, npm, registry and network access.')
+    throw Error('Install failed. Check Node 22.12+, npm, registry and network access.')
 }
 function launch(args, cwd = engine) {
   const res = spawnSync(process.execPath, args, {
@@ -245,8 +245,9 @@ async function menu() {
   }
 }
 async function main() {
-  if (Number(process.versions.node.split('.')[0]) < 22)
-    throw Error('Install Node.js 22 or newer, with npm.')
+  const [major, minor] = process.versions.node.split('.').map(Number)
+  if (major < 22 || (major === 22 && minor < 12))
+    throw Error('Install Node.js 22.12 or newer, with npm.')
   const {
     positionals: [cmd, ...args],
     values: flags,
