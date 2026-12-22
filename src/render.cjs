@@ -193,9 +193,9 @@ function posting(b) {
 async function render(folder, quality, custom) {
   const b = readBrief(folder),
     settings = geometry(b, quality)
-  // Everything except Orbit draws inside a rounded window. Judge motion there.
-  if (b.type !== 'orbit' || custom)
-    settings.stage = b.format === 'wide' ? [0.421, 0.087, 0.533, 0.83] : [0.026, 0.244, 0.948, 0.466]
+  // Judge motion where the picture is. Orbit fills a wide frame but sits mid-frame in a tall one.
+  if (b.format !== 'wide') settings.stage = [0.026, 0.244, 0.948, 0.466]
+  else settings.stage = b.type === 'orbit' && !custom ? [0.2, 0.1, 0.6, 0.8] : [0.421, 0.087, 0.533, 0.83]
   proof(folder, custom)
   score(b, folder)
   const pending = fs.mkdtempSync(path.join(folder, '.building-'))

@@ -38,5 +38,5 @@ assert (info["width"],info["height"],int(info["nb_frames"])) == (w,h,fps*seconds
 sp.run(["ffmpeg","-v","error","-xerror","-i",name,"-f","null","-"],check=True)
 from google.colab import files
 files.download(name)""")
-(here/"Colab.ipynb").write_text(json.dumps(dict(nbformat=4,nbformat_minor=4,metadata={"accelerator":"GPU","kernelspec":{"name":"python3","display_name":"Python 3"}},cells=cells),indent=1))
+(here/"Colab.ipynb").write_text(json.dumps(dict(nbformat=4,nbformat_minor=4,metadata={"accelerator":"GPU","kernelspec":{"name":"python3","display_name":"Python 3"}},cells=cells),indent=1),newline="\n")
 

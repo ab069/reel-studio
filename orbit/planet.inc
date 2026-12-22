@@ -1,7 +1,16 @@
+// shot counts script lines and their progress. Every fourth line repeats the four camera setups.
+float s4 = shot-4.0*floor(shot*0.25);
+float go = s4-floor(s4);
+float zoom = 1.0+0.1*go;
+float ox = 0.0;
+float oy = 0.0;
+if(s4>=1.0 && s4<2.0){ zoom = 1.6+0.3*go; ox = -0.2+0.12*go; oy = -0.07; }
+if(s4>=2.0 && s4<3.0){ zoom = 2.3+0.3*go; ox = 0.27+0.05*go; oy = -0.11; }
+if(s4>=3.0){ zoom = 1.45-0.5*go; }
 // Orthographic rays. Positive z faces the camera. Rotate into the ring plane.
-float x = (px-W*0.5)/S;
-float y = (py-H*0.5)/S;
-float a = 0.34+0.14*sin(t*0.62);
+float x = (px-W*0.5)/S/zoom+ox;
+float y = (py-H*0.5)/S/zoom+oy;
+float a = 0.34+0.14*sin(t*0.62)-(s4>=1.0 && s4<2.0 ? 0.75 : 0.0);
 float u = x*cos(a)-y*sin(a);
 float v = y*cos(a)+x*sin(a);
 float tilt = 0.32+0.15*cos(t*0.55);

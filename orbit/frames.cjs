@@ -3,6 +3,12 @@ const path = require('node:path')
 const { spawn } = require('node:child_process')
 const { ffmpeg, probe, run } = require('../src/media.cjs')
 const { gpu } = require('./backend.cjs')
+// Script lines passed so far, with the fraction of the current one.
+function progress(b, t) {
+  const i = b.beats.findLastIndex((x) => t >= x.at),
+    from = b.beats[i].at
+  return i + (t - from) / ((b.beats[i + 1]?.at ?? b.duration) - from)
+}
 function plate(folder, b) {
   const file = path.join(folder, 'scene.mp4')
   if (!fs.existsSync(file)) return
@@ -107,7 +113,7 @@ async function* backgrounds(folder, c, b, s) {
     for (let j = 0; j < b.duration * s.fps; j++) {
       if (device) {
         try {
-          c.getContext('2d').drawImage(await device.image(j / s.fps), 0, 0)
+          c.getContext('2d').drawImage(await device.image(j / s.fps, progress(b, j / s.fps)), 0, 0)
         } catch (e) {
           console.warn('Resuming on CPU:', e.message)
           await device.close().catch(() => {})

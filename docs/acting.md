@@ -59,7 +59,7 @@ The fourth argument of `actor` draws a held prop between the body and hands. It 
 
 Start a line with `Pip:` or `Vale:` in the script. The name sets the speaker, the caption color, the subtitle name and the local voice. `talk('pip')` opens the mouth from the loudness of `voice.wav`. Without a recording it moves for about as long as the words would take.
 
-Run `node go.cjs voice ID --fit` to record first and move every beat to follow the speech. Add `"gap": 1.2` to a beat for a pause before it. Without `--fit` the beats stay where you put them. Keep times relative to `b.beats` in the scene so the acting follows. Fit changes the film length, so avoid it with the match, count, puzzle and story starters.
+Run `node go.cjs voice ID --fit` to record first and move every beat to follow the speech. Add `"gap": 1.2` to a beat for a pause before it. Without `--fit` the beats stay where you put them. Keep times relative to `b.beats` in the scene so the acting follows. The other starters follow their lines too, so fit works with all of them.
 
 ## Effects
 
@@ -71,6 +71,6 @@ Add effects to `brief.json`. Sounds are `pop` `whoosh` `boing` `thud` `bell` `st
 
 ## Check it
 
-A render lists `stiff` passages in checks.json. *Held shot* means no cut for over 8 seconds in a vertical film or 16 in a wide one. *Stuck pose* means the picture repeats itself for over two seconds. Fix them, or keep them if the stillness is planned. The simple starters are single shots and may be listed. A clean result does not prove the acting is good, so watch the film.
+A render lists `stiff` passages in checks.json. *Held shot* means no cut for over 8 seconds in a vertical film or 16 in a wide one. *Stuck pose* means the picture repeats itself for over two seconds. Fix them, or keep them if the stillness is planned. The bundled starters pass with their default lines and length. Every starter except `duo` and `explainer` stages four parts, so a film much longer than 30 seconds needs a custom scene. A clean result does not prove the acting is good, so watch the film.
 
 To check speech, install `production/requirements.txt` and run `python production/hear.py projects/ID/EXPORT`. It transcribes the finished film and lists words that do not match the script.

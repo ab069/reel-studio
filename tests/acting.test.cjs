@@ -140,3 +140,19 @@ test('stiffness flags bobbing and long shots but accepts new action', () => {
   assert.deepEqual(stiffness(act, true), [])
   assert.match(stiffness([...act, ...act.toReversed()], true).join(), /held shot/)
 })
+test('starter action keeps its speed and cuts in any length or line count', () => {
+  const { acts, scenes } = require('../src/scenes.cjs')
+  for (const lines of [2, 4, 5])
+    for (const duration of [8, 30]) {
+      const b = draft({ type: 'story', duration, lines: Array(lines).fill('A line') })
+      const start = acts(b, 0),
+        later = acts(b, 1)
+      assert.equal(start[0], 0)
+      start.forEach((x, k) => assert.ok(Math.abs(later[k] - x - 1) < 1e-9 && Math.abs(x + (k * duration) / 4) < 0.01))
+    }
+  for (const name of ['story', 'match', 'count', 'puzzle']) {
+    const { shots } = scenes[name]
+    assert.deepEqual(shots[0].slice(0, 2), [0, 0])
+    for (let i = 1; i < shots.length; i++) assert.ok(shots[i][0] * 100 + shots[i][1] > shots[i - 1][0] * 100 + shots[i - 1][1])
+  }
+})

@@ -8,6 +8,7 @@ const cpu = new Function(
   'W',
   'H',
   't',
+  'shot',
   `
  const {sin,cos,floor,sqrt,abs,max,pow,min}=Math,S=min(W,H)
  let k=0
@@ -16,10 +17,10 @@ const cpu = new Function(
  data[k++]=red*255; data[k++]=green*255; data[k++]=blue*255; data[k++]=255
  }`,
 )
-function paint(canvas, t) {
+function paint(canvas, t, shot) {
   const g = canvas.getContext('2d'),
     im = g.createImageData(canvas.width, canvas.height)
-  cpu(im.data, canvas.width, canvas.height, t)
+  cpu(im.data, canvas.width, canvas.height, t, shot)
   g.putImageData(im, 0, 0)
 }
 async function gpu(width, height) {
@@ -70,7 +71,7 @@ async function gpu(width, height) {
         )
         shader(
           gl.FRAGMENT_SHADER,
-          `precision highp float;uniform float t;out vec4 color;void main(){
+          `precision highp float;uniform float t,shot;out vec4 color;void main(){
  float W=${w}.0,H=${h}.0,S=min(W,H),px=gl_FragCoord.x,py=H-gl_FragCoord.y;
  ${body}
  color=vec4(red,green,blue,1.);}`,
@@ -78,9 +79,11 @@ async function gpu(width, height) {
         gl.linkProgram(prog)
         if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(prog))
         gl.useProgram(prog)
-        const time = gl.getUniformLocation(prog, 't')
-        window.draw = (t) => {
+        const time = gl.getUniformLocation(prog, 't'),
+          line = gl.getUniformLocation(prog, 'shot')
+        window.draw = (t, shot) => {
           gl.uniform1f(time, t)
+          gl.uniform1f(line, shot)
           gl.drawArrays(gl.TRIANGLES, 0, 3)
           if (gl.isContextLost() || gl.getError()) throw Error('GPU context lost')
           return c.toDataURL('image/jpeg', 0.97).split(',')[1]
@@ -94,8 +97,8 @@ async function gpu(width, height) {
     return {
       name,
       close: () => browser.close(),
-      image: async (t) =>
-        loadImage(Buffer.from(await page.evaluate((x) => window.draw(x), t), 'base64')),
+      image: async (t, shot) =>
+        loadImage(Buffer.from(await page.evaluate((x, y) => window.draw(x, y), t, shot), 'base64')),
     }
   } catch (e) {
     await browser.close()
