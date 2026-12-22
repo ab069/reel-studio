@@ -50,12 +50,12 @@ Read the [complete workflow](docs/workflow.md) for the style browser, reference 
 
 | Starter | What happens |
 | --- | --- |
-| `orbit` | A moon circles a ringed planet or you supply a rendered shot. |
+| `orbit` | The camera cuts around a ringed planet and its moon, or you supply a rendered shot. |
 | `duo` | A fox and a cat act out your dialogue, with expressions, lip movement and camera cuts. Write `Pip (angry): Who took it?` to [direct them](docs/acting.md). |
-| `story` | A courier gets a suspicious package back from a cat. |
-| `match` | A bird asks which star matches its striped example. |
-| `count` | Power up a workshop one bolt at a time. |
-| `puzzle` | Compare two dots and watch the surrounding shapes disappear. |
+| `story` | A courier posts a box. It drops back, sneezes and turns out to hold a cat. |
+| `match` | A bird checks three stars, then the twin flies up to its example. |
+| `count` | A worker throws in one bolt at a time until the lights come on. |
+| `puzzle` | Compare two dots, clear the shapes around them and lay one on the other. |
 | `explainer` | Turn each line of your script into a new animated card. |
 
 Reference videos stay local. The studio checks each file and saves a grid of frames. It uses framing, color and the amount of visual change to choose defaults. An agent can also study the storytelling and write custom scenes. Keep samples under `samples/` or outside the clone. Your original files are never edited.

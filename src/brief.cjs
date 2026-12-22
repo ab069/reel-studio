@@ -48,6 +48,14 @@ const types = {
       'It just sneezed.',
       'He delivered it himself!',
     ],
+    sfx: [
+      [0, 1.3, 'whoosh'],
+      [1, 0.32, 'thud'],
+      [2, 0.7, 'pop'],
+      [2, 1.9, 'pop'],
+      [3, 0, 'boing'],
+      [3, 1, 'bell'],
+    ],
   },
   match: {
     name: 'Bird matching game',
@@ -58,6 +66,13 @@ const types = {
       'Look at the stripes.',
       'Which one matches?',
       'Two stripes! The middle one.',
+    ],
+    sfx: [
+      [0, 0.25, 'pop'],
+      [0, 0.45, 'pop'],
+      [0, 0.65, 'pop'],
+      [3, 0.15, 'whoosh'],
+      [3, 0.75, 'bell'],
     ],
   },
   count: {
@@ -70,6 +85,12 @@ const types = {
       'How many can you see?',
       'Three! Lights on!',
     ],
+    sfx: [
+      [0, 0.75, 'pop'],
+      [1, 0.75, 'pop'],
+      [2, 0.75, 'pop'],
+      [3, 0.25, 'bell'],
+    ],
   },
   puzzle: {
     name: 'Wide visual experiment',
@@ -80,6 +101,11 @@ const types = {
       'Look at both centers.',
       'Watch the blue dots leave.',
       'The orange dots are equal.',
+    ],
+    sfx: [
+      [2, 0.3, 'whoosh'],
+      [3, 0.5, 'whoosh'],
+      [3, 1.15, 'bell'],
     ],
   },
   orbit: {
@@ -102,6 +128,12 @@ const types = {
       'Pick one example.',
       'Show the change.',
       'End with the answer.',
+    ],
+    sfx: [
+      [1, 0, 'whoosh'],
+      [2, 0, 'whoosh'],
+      [3, 0, 'whoosh'],
+      [3, 0.3, 'bell'],
     ],
   },
 }
@@ -185,7 +217,9 @@ function draft(opts, refs = []) {
   const cues =
     opts.type === 'duo' && !isCookie(beats)
       ? beats.flatMap((x, i) => (moods[x.mood] && x.mood !== beats[i - 1]?.mood ? [[i, 0.1, moods[x.mood]]] : []))
-      : kind.sfx || []
+      : beats.length === kind.lines.length
+        ? kind.sfx || []
+        : []
   const sfx = cues
     .filter(([i, dt]) => beats[i] && beats[i].at + dt < duration)
     .map(([i, dt, sound]) => ({ at: Math.round((beats[i].at + dt) * 1000) / 1000, sound }))

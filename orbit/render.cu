@@ -1,7 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cuda_runtime.h>
-__global__ void draw(uchar4 *out,int w,int h,float t){
+__global__ void draw(uchar4 *out,int w,int h,float t,float shot){
   int i=blockIdx.x*blockDim.x+threadIdx.x;
   if(i>=w*h)return;
   float W=w,H=h,S=w<h?w:h,px=i%w+0.5f,py=i/w+0.5f;
@@ -20,7 +20,7 @@ int main(int argc,char** argv){
   uchar4 *device,*host=(uchar4*)malloc(size);
   if(!host||cudaMalloc(&device,size)!=cudaSuccess)return 3;
   for(int j=0;j<n;j++){
-    draw<<<(w*h+255)/256,256>>>(device,w,h,float(j)/fps);
+    draw<<<(w*h+255)/256,256>>>(device,w,h,float(j)/fps,4.0f*j/n);
     if(cudaMemcpy(host,device,size,cudaMemcpyDeviceToHost)!=cudaSuccess||fwrite(host,1,size,stdout)!=size)return 4;
   }
   cudaFree(device);

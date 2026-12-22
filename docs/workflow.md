@@ -46,7 +46,7 @@ Use python3 where appropriate. Use a fresh destination for each study. Read its 
 
 ## Optional Colab rendering
 
-Open [Orbit on Colab](https://colab.research.google.com/github/ab069/reel-studio/blob/main/orbit/Colab.ipynb) or upload the included [notebook](../orbit/Colab.ipynb) to Colab. Select a GPU under Runtime → Change runtime type. Set the frame, seconds and quality to match the project. Run all cells. Download scene.mp4 and attach as above. The notebook includes the Orbit kernel and uses nvcc plus FFmpeg. It sends no project files or credentials. The handoff is manual. GPU allocation varies. When unavailable, use local CPU. To change the built-in scene, edit orbit/planet.inc using the shared scalar syntax and regenerate with python orbit/notebook.py.
+Open [Orbit on Colab](https://colab.research.google.com/github/ab069/reel-studio/blob/main/orbit/Colab.ipynb) or upload the included [notebook](../orbit/Colab.ipynb) to Colab. Select a GPU under Runtime → Change runtime type. Set the frame, seconds and quality to match the project. Run all cells. Download scene.mp4 and attach as above. The notebook includes the Orbit kernel and uses nvcc plus FFmpeg. It shows four evenly timed shots, so use four evenly timed lines. It sends no project files or credentials. The handoff is manual. GPU allocation varies. When unavailable, use local CPU. To change the built-in scene, edit orbit/planet.inc using the shared scalar syntax and regenerate with python orbit/notebook.py.
 
 ## Sound
 
