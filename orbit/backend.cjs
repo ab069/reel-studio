@@ -17,7 +17,7 @@ const cpu = new Function(
  data[k++]=red*255; data[k++]=green*255; data[k++]=blue*255; data[k++]=255
  }`,
 )
-function paint(canvas, t, shot) {
+function paint(canvas, t, shot = 0) {
   const g = canvas.getContext('2d'),
     im = g.createImageData(canvas.width, canvas.height)
   cpu(im.data, canvas.width, canvas.height, t, shot)
@@ -97,7 +97,7 @@ async function gpu(width, height) {
     return {
       name,
       close: () => browser.close(),
-      image: async (t, shot) =>
+      image: async (t, shot = 0) =>
         loadImage(Buffer.from(await page.evaluate((x, y) => window.draw(x, y), t, shot), 'base64')),
     }
   } catch (e) {

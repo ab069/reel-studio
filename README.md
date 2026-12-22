@@ -11,7 +11,7 @@ Create a short video on your computer with 2D animation, a 3D scene, music, narr
 
 ## Make your first reel
 
-Install [Node.js 22+ with npm](https://nodejs.org/). Download and extract this repository or run the following commands.
+Install [Node.js 22.12+ with npm](https://nodejs.org/). Download and extract this repository or run the following commands.
 
 ```sh
 git clone https://github.com/ab069/reel-studio.git
