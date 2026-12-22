@@ -28,7 +28,12 @@ const types = {
     name: 'Workshop counting song',
     title: 'Power up!',
     style: '044',
-    lines: ['One glowing bolt.', 'Here comes another.', 'How many can you see?', 'Three! Lights on!'],
+    lines: [
+      'One glowing bolt.',
+      'Here comes another.',
+      'How many can you see?',
+      'Three! Lights on!',
+    ],
   },
   puzzle: {
     name: 'Wide visual experiment',
@@ -41,21 +46,42 @@ const types = {
       'The orange dots are equal.',
     ],
   },
-  orbit: {name:'Orbit · 3D', title:'A world of rings', style:'062', lines:['A moon sweeps into view.','Watch the rings tilt.','Follow the shadow.','Back into orbit.']},
+  orbit: {
+    name: 'Orbit · 3D',
+    title: 'A world of rings',
+    style: '062',
+    lines: [
+      'A moon sweeps into view.',
+      'Watch the rings tilt.',
+      'Follow the shadow.',
+      'Back into orbit.',
+    ],
+  },
   explainer: {
     name: 'Kinetic text explainer',
     title: 'A better first draft',
     style: '062',
-    lines: ['Start with a question.', 'Pick one example.', 'Show the change.', 'End with the answer.'],
+    lines: [
+      'Start with a question.',
+      'Pick one example.',
+      'Show the change.',
+      'End with the answer.',
+    ],
   },
 }
 function text(value, limit, label) {
-  if (typeof value !== 'string' || !value.trim() || value.length > limit || /[\x00-\x1f]/.test(value))
+  if (
+    typeof value !== 'string' ||
+    !value.trim() ||
+    value.length > limit ||
+    /[\x00-\x1f]/.test(value)
+  )
     throw Error(label + ' must have 1–' + limit + ' characters on one line.')
 }
 function validate(b) {
-  if (!Object.hasOwn(types, b.type)) throw Error('Choose a listed video type.')
-  if(b.device!==undefined && !['auto','cpu','gpu'].includes(b.device))throw Error('Choose auto, cpu or gpu.')
+  if (typeof b.type !== 'string' || !Object.hasOwn(types, b.type)) throw Error('Choose a listed video type.')
+  if (b.device !== undefined && !['auto', 'cpu', 'gpu'].includes(b.device))
+    throw Error('Choose auto, cpu or gpu.')
   text(b.title, 56, 'Title')
   if (!['wide', 'vertical'].includes(b.format)) throw Error('Choose wide or vertical.')
   if (!Number.isInteger(b.duration) || b.duration < 8 || b.duration > 300)
@@ -75,9 +101,11 @@ function validate(b) {
 }
 function draft(opts, refs = []) {
   const kind = types[opts.type]
-  if (!Object.hasOwn(types, opts.type))
+  if (typeof opts.type !== 'string' || !Object.hasOwn(types, opts.type))
     throw Error('Unknown type. Choose ' + Object.keys(types).join(', '))
-  const lines = opts.lines || kind.lines
+  const lines = opts.lines ?? kind.lines
+  if (!Array.isArray(lines) || lines.some((line) => typeof line !== 'string'))
+    throw Error('Use a list of caption strings.')
   const avg = (key) => refs.reduce((sum, r) => sum + r[key], 0) / refs.length
   const tempo = refs.length ? avg('change') : 32
   const beatLength = tempo > 52 ? 2.5 : tempo < 17 ? 4 : 3
@@ -85,11 +113,12 @@ function draft(opts, refs = []) {
   const wide = refs.length ? avg('width') > avg('height') : opts.type === 'puzzle'
   const colors = refs.flatMap((r) => r.palette)
   const accent = colors.find(
-    (c) => parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5), 16) > 320,
+    (c) =>
+      parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5), 16) > 320,
   )
   return validate({
     type: opts.type,
-    ...(opts.type==='orbit'?{device:opts.device||'auto'}:{}),
+    ...(opts.type === 'orbit' ? { device: opts.device || 'auto' } : {}),
     title: opts.title || kind.title,
     duration,
     format: opts.format || (wide ? 'wide' : 'vertical'),
@@ -115,7 +144,9 @@ function stamp(sec) {
 function subtitles(b) {
   return b.beats
     .map(({ at, caption }, i) =>
-      [i + 1, stamp(at) + ' --> ' + stamp(b.beats[i + 1]?.at ?? b.duration), caption, ''].join('\n'),
+      [i + 1, stamp(at) + ' --> ' + stamp(b.beats[i + 1]?.at ?? b.duration), caption, ''].join(
+        '\n',
+      ),
     )
     .join('\n')
 }

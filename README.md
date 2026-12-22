@@ -1,34 +1,43 @@
 # Reel Studio
 
-Create an animated short from a conversation, a script or a few reference videos. One clone includes the drawing tools, five working starters and a library of 163 visual styles.
+Create a short video on your computer with 2D animation, a 3D scene, music, narration and captions. One clone contains the local app, six ready-to-render starters, 630 C++ recipes with source and 163 HTML style guides.
 
-![Five starter frames from Reel Studio](docs/starters.png)
+## Make your first reel
 
-## Say “go”
-
-Install [Node.js 22 or newer](https://nodejs.org/) with npm. Clone once.
+Install [Node.js 22+ with npm](https://nodejs.org/). Download and extract this repository or run the following commands.
 
 ```sh
 git clone https://github.com/ab069/reel-studio.git
 cd reel-studio
+npm start
 ```
 
-**With Codex or Claude Code**, open the cloned folder and type **go** in chat. The agent asks what you want to make, studies your samples, writes an original script and draws the scenes. You can also start with a specific request.
+On Windows you can double-click **go.cmd**. First launch downloads locked npm dependencies. If the browser stays closed, open the local address printed in the terminal. Keep the terminal open while you work.
 
-> Go. Make a 20-second vertical cartoon about a parcel that floats away. Here are two sample videos. Study their pacing and camera work, then make a new story with music.
+1. Pick a starter. Try **Orbit** for 3D or **Text** for a script on any topic.
+2. Edit the title and script. Add one caption per line. Choose vertical or wide.
+3. Create a preview, check the frames and render a draft. Watch the MP4 before exporting at full size.
 
-**Without an AI agent**, double-click `go.cmd` on Windows or run the menu below. The first run needs internet for npm packages. The local starters need no API key, paid service, browser or Python.
+![The Reel Studio editor with six scene starters and Orbit selected](docs/studio.png)
 
-```sh
-node go.cjs
-```
+## Your computer, your choice
 
-Choose a style, add optional local videos, enter your title and captions, then choose a render size. Press Enter for defaults. The four character starters have fixed actions. Use the explainer for a script on any topic. A coding agent can draw entirely new scenes. To see a complete example with no questions, run `node go.cjs demo`.
+2D runs on the CPU. Orbit uses hardware WebGL when available and falls back to the same scene on CPU. You can choose CPU directly. The [optional Colab notebook](orbit/Colab.ipynb) renders Orbit on a hosted NVIDIA GPU. Bring the MP4 back for captions and sound. No GPU, Python, account or API key is required for local starter videos.
+
+## Work with an agent
+
+- **ChatGPT** — Use **Copy brief**, paste it into chat, then paste its JSON reply into **Import a script**.
+- **Codex or Claude Code** — Open the cloned folder and say “Go. Make a 12-second vertical reel about orbits. Show me a proof first.”
+- **Other bots** — Run `node go.cjs job examples/reel.json --quality draft` using the [script schema](docs/reel.schema.json).
+- **Terminal** — Run `node go.cjs` for the menu or `node go.cjs demo` for a quick example.
+
+Read the [complete workflow](docs/workflow.md) for the style browser, reference clips, GPU options, speech, custom C++ shots and quality checks. Style guides help an agent author new scenes. The six starters have predefined actions.
 
 ## Pick a starting point
 
 | Starter | What happens |
 | --- | --- |
+| `orbit` | A moon circles a ringed planet or you supply a rendered shot. |
 | `story` | A courier gets a suspicious package back from a cat. |
 | `match` | A bird asks which star matches its striped example. |
 | `count` | Power up a workshop one bolt at a time. |
@@ -39,7 +48,7 @@ Reference videos stay local. The studio checks each file and saves a grid of fra
 
 ## Find your movie
 
-The terminal prints the exact output path. Each run creates a fresh folder inside `projects/ID/`. It contains `video.mp4`, `cover.png`, `captions.srt`, `posting.txt`, the brief, a proof sheet, decoded frames and a technical report. Watch the movie and listen to the sound before sharing. Nothing posts automatically.
+The browser offers downloads. The CLI prints the exact output path. Each run creates a fresh folder inside `projects/ID/`. It contains `video.mp4`, `cover.png`, `captions.srt`, `posting.txt`, the brief, a proof sheet, decoded frames and a technical report. Watch the movie and listen to the sound before sharing. Nothing posts automatically.
 
 | Choice | Output |
 | --- | --- |

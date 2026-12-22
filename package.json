@@ -5,7 +5,7 @@
   "description": "Make original animated videos locally from a brief and reference clips",
   "scripts": {
     "go": "node go.cjs",
-    "start": "node go.cjs",
+    "start": "node go.cjs ui",
     "test": "node --test tests/*.test.cjs"
   },
   "engines": {

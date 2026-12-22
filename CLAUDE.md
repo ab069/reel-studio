@@ -1,5 +1,7 @@
 # Reel Studio
 
+Read [the unified workflow](docs/workflow.md) for the browser, script format and rendering paths. Stay in this clone. For an existing project inspect its brief, references and attachments before editing. Reuse the project ID. Offer Orbit for 3D on CPU or WebGL, and the bundled CUDA notebook for optional Colab. Use the local vendor/cpp/styles.py library for C++ recipes. Deliver an original full-frame shot as scene.mp4 in an Orbit project. Keep the selected scene on fallback. Do not execute code from uploads. Use the local score unless narration is requested. The eleven command sends captions externally and spends credits, so require explicit permission. See docs/reel.schema.json for automated script input.
+
 When the user says **go**, start the interview here in chat. Do not send them off to clone another project or open an interactive terminal. Skip details already supplied. Keep the language friendly and use the user's language.
 
 ## Ask once, then make the video

@@ -8,15 +8,16 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [ui | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor]'
+  'node go.cjs [ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
   const options = { cwd: dir, windowsHide: true, stdio: 'inherit' }
   // Windows ships npm as a batch file. Only the fixed install command goes to the shell.
-  const result = process.platform === 'win32'
-    ? spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true })
-    : spawnSync('npm', args, options)
+  const result =
+    process.platform === 'win32'
+      ? spawnSync('npm.cmd ' + args.join(' '), { ...options, shell: true })
+      : spawnSync('npm', args, options)
   if (result.status !== 0)
     throw Error('Install failed. Check Node 22+, npm, registry and network access.')
 }
@@ -40,10 +41,12 @@ function narrate(folder) {
     throw Error('Move your existing voice.wav before creating another recording.')
   const win = process.platform === 'win32'
   const python =
-    process.env.REEL_PYTHON || path.join(__dirname, '.venv', win ? 'Scripts/python.exe' : 'bin/python')
+    process.env.REEL_PYTHON ||
+    path.join(__dirname, '.venv', win ? 'Scripts/python.exe' : 'bin/python')
   function exec(exe, args) {
     const ret = spawnSync(exe, args, { cwd: __dirname, windowsHide: true, stdio: 'inherit' })
-    if (ret.error) throw Error('For voice install Python 3.12 or set REEL_PYTHON. ' + ret.error.message)
+    if (ret.error)
+      throw Error('For voice install Python 3.12 or set REEL_PYTHON. ' + ret.error.message)
     if (ret.status !== 0)
       throw Error('Narration stopped. See the message above. You can still render with music.')
   }
@@ -63,9 +66,14 @@ function narrate(folder) {
   exec(python, ['production/narrate.py', folder])
 }
 function locate(id, output = false) {
-  if (!id || !new RegExp(output ? '^[a-zA-Z0-9-]+[/\\\\][a-zA-Z0-9-]+$' : '^[a-zA-Z0-9-]+$').test(id))
+  if (
+    !id ||
+    !new RegExp(output ? '^[a-zA-Z0-9-]+[/\\\\][a-zA-Z0-9-]+$' : '^[a-zA-Z0-9-]+$').test(id)
+  )
     throw Error(
-      output ? 'Use ID/export-folder from a successful render.' : 'Use the project ID printed by new.',
+      output
+        ? 'Use ID/export-folder from a successful render.'
+        : 'Use the project ID printed by new.',
     )
   return path.join(projects, id)
 }
@@ -141,9 +149,12 @@ function custom(folder, flags) {
 async function build(folder, quality, flags) {
   const out = await require('./src/render.cjs').render(folder, quality, custom(folder, flags))
   console.log(
-    'Passed automated checks. Watch the MP4 and listen before sharing.\n' + path.join(out, 'video.mp4'),
+    'Passed automated checks. Watch the MP4 and listen before sharing.\n' +
+      path.join(out, 'video.mp4'),
   )
-  console.log('Recheck with node go.cjs check ' + path.relative(projects, out).split(path.sep).join('/'))
+  console.log(
+    'Recheck with node go.cjs check ' + path.relative(projects, out).split(path.sep).join('/'),
+  )
 }
 async function start(opts, samples, ask) {
   if (!Object.hasOwn(types, opts.type)) throw Error('Choose ' + Object.keys(types).join(', '))
@@ -192,7 +203,11 @@ function styles(term = '') {
   if (!matches.length) console.log('No matching style. Try a shorter search.')
 }
 async function menu() {
-  const input = createInterface({ input: process.stdin, output: process.stdout, crlfDelay: Infinity })
+  const input = createInterface({
+    input: process.stdin,
+    output: process.stdout,
+    crlfDelay: Infinity,
+  })
   const lines = input[Symbol.asyncIterator]()
   async function ask(q) {
     process.stdout.write(q)
@@ -234,7 +249,7 @@ async function main() {
   } = parseArgs({
     allowPositionals: true,
     options: {
-      device:{type:'string'},
+      device: { type: 'string' },
       sample: { type: 'string', multiple: true },
       quality: { type: 'string' },
       title: { type: 'string' },
@@ -251,14 +266,20 @@ async function main() {
     setupEngine()
     return launch(['server/server.mjs'])
   }
-  if (!fs.existsSync(path.join(__dirname, 'node_modules', '@napi-rs', 'canvas'))) install(__dirname)
-  if(cmd==='ui')return require('./studio/server.cjs').start()
+  if (!fs.existsSync(path.join(__dirname, 'node_modules', '@napi-rs', 'canvas')) ||
+    !fs.existsSync(path.join(__dirname, 'node_modules', 'puppeteer-core'))) install(__dirname)
+  if (cmd === 'ui') return require('./studio/server.cjs').start()
   if (!cmd || cmd === 'go') return menu()
   if (cmd === 'doctor') {
     const { ffmpeg, ffprobe, run } = require('./src/media.cjs')
     console.log('Node ' + process.version + ' · Canvas loaded · ' + catalog.length + ' styles')
-    for (const tool of [ffmpeg, ffprobe]) console.log(run(tool, ['-version']).toString().split('\n')[0])
+    for (const tool of [ffmpeg, ffprobe])
+      console.log(run(tool, ['-version']).toString().split('\n')[0])
     return
+  }
+  if (cmd === 'analyze-local') {
+    const dir = locate(args[0])
+    return inspect([path.join(dir, 'reference.mp4')], dir)
   }
   if (cmd === 'analyze') {
     if (!args.length) throw Error('Supply at least one local video file.')
@@ -266,10 +287,21 @@ async function main() {
     inspect(args, folder)
     return console.log(folder)
   }
+  if (cmd === 'job') {
+    const data = JSON.parse(fs.readFileSync(args[0], 'utf8').replace(/^\uFEFF/, ''))
+    const { type, title, format, duration, lines, device } = data
+    draft({ type, title, format, duration, lines, device })
+    return start({ type, title, format, duration, lines, device, quality: flags.quality }, [], null)
+  }
   if (cmd === 'demo') return start({ type: 'story', quality: 'draft' }, [], null)
   if (cmd === 'new')
-    return start({ ...flags, type: args[0], lines: flags.lines?.split('|') }, flags.sample || [], null)
+    return start(
+      { ...flags, type: args[0], lines: flags.lines?.split('|') },
+      flags.sample || [],
+      null,
+    )
   if (cmd === 'design') return design(locate(args[0]), args[1])
+  if (cmd === 'eleven') return require('./src/speech.cjs').speak(locate(args[0]))
   if (cmd === 'voice') return narrate(locate(args[0]))
   const { proof, check } = require('./src/render.cjs')
   if (cmd === 'check') return console.log(check(locate(args[0], true)))

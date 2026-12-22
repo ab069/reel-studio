@@ -5,8 +5,8 @@ __global__ void draw(uchar4 *out,int w,int h,float t){
   int i=blockIdx.x*blockDim.x+threadIdx.x;
   if(i>=w*h)return;
   float W=w,H=h,S=w<h?w:h,px=i%w+0.5f,py=i/w+0.5f;
-  #define max fmax
-  #define abs fabs
+  #define max(a,b) fmax(double(a),double(b))
+  #define abs(x) fabs(double(x))
   #include "planet.inc"
   #undef abs
   #undef max

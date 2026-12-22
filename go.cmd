@@ -1,5 +1,5 @@
 @echo off
 cd /d "%~dp0"
-node go.cjs %*
+if "%~1"=="" (node go.cjs ui) else (node go.cjs %*)
 if errorlevel 1 echo Check that Node.js 22 or newer is installed.
 pause

@@ -7,3 +7,6 @@ The original studio code is [MIT licensed](LICENSE). See [character permissions]
 * The local renderer installs [Canvas](https://github.com/Brooooooklyn/canvas) and platform builds of FFmpeg and FFprobe via npm. These retain their own licenses. No executable is checked into the studio. See [FFmpeg licensing](https://ffmpeg.org/legal.html) before redistributing binaries.
 * Optional speech uses [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). Model weights download separately on request. Review model and voice terms for your use.
 * The [sound effects](production/assets/sfx/LICENSES.md) and starter score were synthesized for this workflow. Supply your own cleared recordings, music, footage and reference material.
+
+* C++ 3D Styles by petergpt and contributors, revision 21d98c1. The recipe index, skill, example and source library are bundled under the [MIT license](vendor/cpp/LICENSE). The studio generates its own Orbit scene.
+* Optional browser acceleration uses puppeteer-core under Apache-2.0 and a locally installed browser.

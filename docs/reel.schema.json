@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reel Studio script",
+  "type": "object",
+  "required": [
+    "type",
+    "title",
+    "duration",
+    "format",
+    "lines"
+  ],
+  "properties": {
+    "type": {
+      "enum": [
+        "orbit",
+        "story",
+        "count",
+        "match",
+        "puzzle",
+        "explainer"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 56
+    },
+    "duration": {
+      "type": "integer",
+      "minimum": 8,
+      "maximum": 300
+    },
+    "format": {
+      "enum": [
+        "vertical",
+        "wide"
+      ]
+    },
+    "device": {
+      "enum": [
+        "auto",
+        "cpu",
+        "gpu"
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 100,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 78
+      }
+    }
+  }
+}

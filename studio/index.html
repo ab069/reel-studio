@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Reel Studio</title
+  ><link rel="stylesheet" href="/app.css" />
+  <header>
+    <strong><i>▶</i> Reel Studio</strong><span>● &nbsp; Local workspace</span
+    ><select id="saved" aria-label="Open project">
+      <option value="">Open project…</option>
+    </select>
+  </header>
+  <main>
+    <section>
+      <small>01 &nbsp; / &nbsp; SCENE</small>
+      <h1>Make a reel</h1>
+      <div id="tiles"></div>
+      <form id="editor">
+        <label>Title<input id="title" required maxlength="56" /></label>
+        <label
+          >Script <em>One caption per line</em><textarea id="script" rows="5" required></textarea>
+        </label>
+        <div class="row">
+          <label
+            >Frame<select id="format">
+              <option value="vertical">9:16 · Vertical</option>
+              <option value="wide">16:9 · Wide</option>
+            </select></label
+          ><label
+            >Seconds<input
+              id="duration"
+              type="number"
+              min="8"
+              max="300"
+              value="12"
+              required /></label
+          ><label id="hardware"
+            >Renderer<select id="device">
+              <option value="auto">Auto</option>
+              <option value="cpu">CPU</option>
+              <option value="gpu">Prefer GPU</option>
+            </select></label
+          >
+        </div>
+        <details>
+          <summary>Recordings, references &amp; 3D footage</summary>
+          <p>
+            Local files up to 128 MB each. Include a finished voice recording or a sample for your
+            agent to study.
+          </p>
+          <label>Voice track · WAV<input type="file" accept=".wav" id="voice" /></label
+          ><label>Reference video · MP4<input type="file" accept=".mp4" id="sample" /></label
+          ><label id="plate"
+            >Full-frame 3D shot · MP4<input type="file" accept=".mp4" id="scene"
+          /></label>
+        </details>
+        <button class="primary">Create new project &amp; preview →</button>
+      </form>
+      <details id="library">
+        <summary>Explore 793 style guides</summary>
+        <p>
+          Choose a recipe for your agent to adapt. The starter animation stays visible until the new
+          shot is ready.
+        </p>
+        <input
+          type="search"
+          id="query"
+          placeholder="Search styles, e.g. neon"
+          aria-label="Search styles"
+        /><select id="matches" aria-label="Style guide"></select>
+        <div id="still"></div>
+        <p id="recipe"></p>
+      </details>
+      <button id="copy">Copy brief for ChatGPT or Codex</button>
+      <details>
+        <summary>Import a script from your agent</summary>
+        <p>Paste the JSON reply to fill in the editor. Preview to create a fresh project.</p>
+        <textarea id="reply" aria-label="Agent JSON" rows="4"></textarea
+        ><button id="import">Load script</button>
+        <p id="message" role="status"></p>
+      </details>
+    </section>
+    <aside>
+      <small>02 &nbsp; / &nbsp; PREVIEW</small>
+      <div id="stage"></div>
+      <p id="status" role="status">
+        Choose a scene and edit the captions. Preview to save a project.
+      </p>
+      <div id="actions" hidden>
+        <div class="row">
+          <select id="quality" aria-label="Quality">
+            <option value="draft">Draft · 360p</option>
+            <option value="hd">HD · 720p</option>
+            <option value="full">Full · 1080p</option>
+            <option value="smooth">1080p · 60 fps</option></select
+          ><button id="render" class="primary">Render MP4</button>
+        </div>
+        <div id="links"></div>
+      </div>
+      <p id="hint"></p>
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</html>
