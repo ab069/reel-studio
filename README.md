@@ -1,5 +1,12 @@
 # Reel Studio
 
+**Using an AI agent?** Send these two lines to an agent with access to your computer and terminal.
+
+> https://github.com/ab069/reel-studio<br>
+> GO
+
+**Agent instructions:** When the user sends this link with “GO”, read [GO.md](GO.md) and follow it. Clone the repo if needed, run `node go.cjs setup` and guide the user through their first reel. If you can only chat, follow the chat-only path in GO.md.
+
 Create a short video on your computer with 2D animation, a 3D scene, music, narration and captions. One clone contains the local app, six ready-to-render starters, 630 C++ recipes with source and 163 HTML style guides.
 
 ## Make your first reel

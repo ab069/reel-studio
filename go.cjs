@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor]'
+  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware]]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -258,6 +258,7 @@ async function main() {
       format: { type: 'string' },
       custom: { type: 'boolean' },
       help: { type: 'boolean' },
+      hardware: { type: 'boolean' },
     },
   })
   if (cmd === 'help' || flags.help) return console.log(usage)
@@ -270,11 +271,31 @@ async function main() {
     !fs.existsSync(path.join(__dirname, 'node_modules', 'puppeteer-core'))) install(__dirname)
   if (cmd === 'ui') return require('./studio/server.cjs').start()
   if (!cmd || cmd === 'go') return menu()
-  if (cmd === 'doctor') {
+  if (cmd === 'doctor' || cmd === 'setup') {
     const { ffmpeg, ffprobe, run } = require('./src/media.cjs')
-    console.log('Node ' + process.version + ' · Canvas loaded · ' + catalog.length + ' styles')
+    console.log('Node ' + process.version + ' · Canvas loaded · ' + catalog.length + ' HTML styles · ' +
+      require('./orbit/styles.json').length + ' C++ styles')
     for (const tool of [ffmpeg, ffprobe])
       console.log(run(tool, ['-version']).toString().split('\n')[0])
+    if (flags.hardware || cmd === 'setup') {
+      const os = require('node:os')
+      console.log(os.type(), os.release(), os.arch(), '·', os.cpus()[0]?.model || 'CPU',
+        '·', os.availableParallelism(), 'available threads ·', Math.round(os.totalmem()/2**30), 'GiB RAM')
+      const { gpu, paint } = require('./orbit/backend.cjs')
+      paint(require('@napi-rs/canvas').createCanvas(90, 160), 1)
+      console.log('Orbit CPU frame ready.')
+      let device
+      try {
+        device = await gpu(180, 320)
+        await device.image(1)
+        console.log('Orbit WebGL frame ready ·', device.name, '· Choose Auto.')
+      } catch (error) {
+        console.log('WebGL check unavailable ·', error.message, '· Choose CPU for Orbit.')
+      } finally {
+        if (device) await device.close().catch(() => {})
+      }
+    }
+    if (cmd === 'setup') return require('./studio/server.cjs').start()
     return
   }
   if (cmd === 'analyze-local') {
