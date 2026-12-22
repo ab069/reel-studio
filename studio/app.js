@@ -153,9 +153,17 @@ $('render').onclick = () =>
 function search() {
   const q = $('query').value.toLowerCase()
   const rows = [
-    ...lib.styles.map((s) => ['C++ ' + s.number + ' · ' + s.style, s.mechanism + ' ' + s.risk]),
-    ...lib.catalog.map((s) => ['HTML ' + s.id + ' · ' + s.name_en, s.blurb_en]),
-  ].filter((x) => x.join(' ').toLowerCase().includes(q))
+    ...lib.styles.map((s) => [
+      'C++ ' + s.number + ' · ' + s.style,
+      s.mechanism + ' ' + s.risk,
+      '/still/' + s.number,
+    ]),
+    ...lib.catalog.map((s) => [
+      'HTML ' + s.id + ' · ' + s.name_en,
+      s.blurb_en,
+      '/html-still/' + s.id,
+    ]),
+  ].filter(([name, description]) => (name + ' ' + description).toLowerCase().includes(q))
   $('matches').replaceChildren(
     new Option('Choose a guide (' + rows.length + ')', ''),
     ...rows.map(([a, b]) => new Option(a, a + ' — ' + b)),
@@ -163,8 +171,16 @@ function search() {
   $('matches').onchange = () => {
     guide = $('matches').value
     $('recipe').textContent = guide
-    const n = guide.match(/^C\+\+ (\d+)/)?.[1]
-    $('still').replaceChildren(...(n ? [media('/still/' + n)] : []))
+    const row = rows[$('matches').selectedIndex - 1]
+    const still = $('still')
+    still.replaceChildren()
+    if (!row) return
+    const image = media(row[2])
+    image.alt = row[0] + ' design preview'
+    image.onerror = () => {
+      if (image.parentNode === still) still.textContent = 'Preview unavailable for this design.'
+    }
+    still.append(image)
   }
   $('matches').onchange()
 }

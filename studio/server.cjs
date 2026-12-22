@@ -104,6 +104,12 @@ function start() {
               p.slice(7) + '.webp',
             ),
           )
+        const htmlStill = p.match(/^\/html-still\/([0-9]{3})$/)
+        if (htmlStill)
+          return sendFile(
+            res,
+            path.join(root, 'vendor/lumreels/templates/thumbs', htmlStill[1] + '.webp'),
+          )
         if (p === '/library')
           return json({
             types,
@@ -201,7 +207,7 @@ function start() {
       json({ error: e.message })
     }
   })
-  server.listen(0, '127.0.0.1', () => {
+  server.listen(Number(process.env.REEL_PORT || 0), '127.0.0.1', () => {
     const url = 'http://127.0.0.1:' + server.address().port
     console.log('Reel Studio · ' + url + ' · Ctrl+C to stop')
     const [app, ...args] =
