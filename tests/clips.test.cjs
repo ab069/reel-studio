@@ -12,6 +12,8 @@ test('plan refuses missing price, over-cap runs and bad input', () => {
   assert.throws(() => plan({ ...job, maxCost: 0.5 }), /maxCost/)
   assert.throws(() => plan({ ...job, model: '../x' }), /model id/)
   assert.throws(() => plan({ ...job, clips: 0 }), /1–20/)
+  assert.throws(() => plan({ ...job, model: 'owner/..' }), /model id/)
+  assert.equal(plan({ ...job, model: 'fal-ai/ltx-2.3/text-to-video/fast' }).cost, 1)
   assert.equal(plan(job).cost, 1)
 })
 

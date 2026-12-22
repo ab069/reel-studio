@@ -9,7 +9,7 @@ const KINDS = ['text', 'image']
 
 function plan(job) {
   const { model, clips, unitPrice, maxCost, prompt } = job
-  if (typeof model !== 'string' || !/^[\w-]+\/[\w-]+(\/[\w-]+)*$/.test(model))
+  if (typeof model !== 'string' || !/^[\w-]+(\.[\w-]+)*(\/[\w-]+(\.[\w-]+)*)+$/.test(model))
     throw Error('Use a fal model id such as owner/model.')
   if (!Number.isInteger(clips) || clips < 1 || clips > 20) throw Error('Choose 1–20 clips per run.')
   if (typeof prompt !== 'string' || !prompt.trim() || prompt.length > 2000)
