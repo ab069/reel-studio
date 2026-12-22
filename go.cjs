@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware] | clip JOB.json [--go] | storyboard BOARD.json [--go] | character [add NAME "LOOK"] | clip-get MODEL REQUEST_ID]'
+  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware] | clip JOB.json [--go] | storyboard BOARD.json [--go] | character [add NAME "LOOK"] | clip-get MODEL REQUEST_ID | posting ID]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -365,6 +365,17 @@ async function main() {
   if (cmd === 'voice') return narrate(locate(args[0]), flags.fit)
   const { proof, check } = require('./src/render.cjs')
   if (cmd === 'check') return console.log(check(locate(args[0], true)))
+  if (cmd === 'posting') {
+    const folder = locate(args[0]),
+      file = path.join(folder, 'posting.txt')
+    if (!fs.existsSync(file)) {
+      fs.writeFileSync(file, require('./src/render.cjs').posting(readBrief(folder)))
+      return console.log('Blank card written. Fill every [write] line, then run this again.\n' + file)
+    }
+    const found = require('./src/posting.cjs').problems(fs.readFileSync(file, 'utf8'))
+    if (found.length) throw Error(found.join('\n'))
+    return console.log('Posting card passed. Read it aloud before publishing.')
+  }
   if (cmd === 'proof' || cmd === 'render') {
     const folder = locate(args[0])
     if (cmd === 'render') return build(folder, flags.quality || 'draft', flags)

@@ -215,4 +215,4 @@ async function render(folder, quality, custom) {
   fs.renameSync(pending, output)
   return output
 }
-module.exports = { geometry, proof, score, render, check }
+module.exports = { geometry, proof, score, render, check, posting }

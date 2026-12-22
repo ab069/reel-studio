@@ -16,6 +16,8 @@ Supply the finished words with clear labels in the reply or a directly linked, c
 | Facebook caption and hashtags | Give one concrete observation or activity in the Page's voice, with a short line of relevant hashtags. Include required credits and disclosures here too. Don't tag strangers. |
 | Cover and first beat | Name the actual frame or shot, any short cover words, the first action and the payoff to protect. Show where to find the film, captions and artwork when available. |
 
+Run `node go.cjs posting ID` to write a blank card, and run it again after filling it to check missing fields, length limits and hashtags. The check cannot judge the writing.
+
 ## Final read
 
 Read both versions aloud. Cut any sentence that could describe ten other videos. Remove filler such as “perfect for everyone”, “wait till the end”, strings of synonyms and manufactured urgency. Check the promise against the opening and payoff, spelling against the current brand, and every credit against the source card. Use a normal sentence where a stack of search terms sounds awkward. Never move an answer into the title to fit another keyword.
