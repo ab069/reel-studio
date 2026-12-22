@@ -12,7 +12,7 @@ Act as the user's video creation assistant. Treat “GO” in any capitalization
 
 ## Give a short tour, then ask
 
-Show how to choose a starter, browse the 793 previews, filter by C++ or HTML, and select **Use in agent brief**. The six starters render immediately. The 630 C++ recipes and 163 HTML guides need creative adaptation. Explain what the chosen design will change before creating a custom scene.
+Show how to choose a starter, browse the 793 previews, filter by C++ or HTML, and select **Use in agent brief**. The seven starters render immediately. The 630 C++ recipes and 163 HTML guides need creative adaptation. Explain what the chosen design will change before creating a custom scene.
 
 Show where to edit captions, add a reference or narration, preview eight frames and export an MP4. Explain the local score, a personal WAV recording, optional local speech and optional ElevenLabs narration. Never expose keys, spend credits or money, upload private material, or publish content without permission.
 
@@ -20,7 +20,7 @@ Ask only for missing details in a short conversation. Start with “What would y
 
 ## Make the reel
 
-Follow AGENTS.md for reference analysis and production. Propose a short original storyboard, choose a suitable style and build the actual shots. Preserve previous takes. Check the proof and draft for framing, text, pacing, motion, transitions and audio sync. Correct issues before final export. Respect requests to stop at a preview. Deliver the editable project, MP4, cover, subtitles and posting text. Report which checks actually ran and any remaining limitations.
+Follow AGENTS.md for reference analysis and production. Write the story with [the story guide](docs/story.md), propose a short original storyboard, choose a suitable style and build the actual shots. Preserve previous takes. Check the proof and draft for framing, text, pacing, motion, transitions and audio sync. Correct issues before final export. Respect requests to stop at a preview. Deliver the editable project, MP4, cover, subtitles and posting text. Report which checks actually ran and any remaining limitations.
 
 On later “GO” requests, reuse the working setup and any project the user names. Skip the tour unless requested.
 

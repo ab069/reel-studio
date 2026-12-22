@@ -1,7 +1,30 @@
 const fs = require('node:fs')
 const path = require('node:path')
+const { effects } = require('./sound.cjs')
 const catalog = require('../vendor/lumreels/templates/catalog.json')
+const speakers = { pip: 'Pip', vale: 'Vale' }
 const types = {
+  duo: {
+    name: 'Two-character comedy with acting',
+    title: 'The last cookie',
+    style: '003',
+    lines: [
+      'Pip: Someone bit my cookie!',
+      'Vale: How awful. Any clues?',
+      'Pip: Crumbs. On your chin.',
+      'Vale: It needed more sugar.',
+      'Vale: So I baked you this.',
+    ],
+    // [beat, seconds after it starts, sound]
+    sfx: [
+      [0, 0.1, 'boing'],
+      [1, 0, 'whoosh'],
+      [2, 0.75, 'pop'],
+      [3, 0.1, 'thud'],
+      [4, 0.35, 'whoosh'],
+      [4, 0.75, 'bell'],
+    ],
+  },
   story: {
     name: 'Stick-figure comedy',
     title: 'Special delivery',
@@ -93,11 +116,22 @@ function validate(b) {
     if (!Number.isFinite(beat.at) || next - beat.at < 0.75)
       throw Error('Beat ' + (i + 1) + ' needs at least 0.75 seconds before the next cue or end.')
     text(beat.caption, 78, 'Caption ' + (i + 1))
+    if (beat.who !== undefined && !Object.hasOwn(speakers, beat.who))
+      throw Error('Beat ' + (i + 1) + ' speaker must be ' + Object.keys(speakers).join(' or '))
   }
+  if (b.sfx !== undefined && !Array.isArray(b.sfx)) throw Error('Use a list for sfx.')
+  for (const s of b.sfx || [])
+    if (!Object.hasOwn(effects, s.sound) || !(s.at >= 0 && s.at < b.duration))
+      throw Error('Each sfx needs an at time inside the film and one of ' + Object.keys(effects).join(', '))
   if (!/^#[0-9a-f]{6}$/i.test(b.accent)) throw Error('Use a six-digit hex colour for accent.')
   if (!catalog.some((row) => row.id === b.style))
     throw Error('Unknown studio style. Try node go.cjs styles')
   return b
+}
+// "Pip: Hello" gives the line to Pip. The name stays out of the caption and the speech.
+function spoken(line) {
+  const [, name, rest] = line.trim().match(/^(pip|vale):\s*(.*)$/i) || []
+  return name ? { caption: rest, who: name.toLowerCase() } : { caption: line.trim() }
 }
 function draft(opts, refs = []) {
   const kind = types[opts.type]
@@ -116,6 +150,18 @@ function draft(opts, refs = []) {
     (c) =>
       parseInt(c.slice(1, 3), 16) + parseInt(c.slice(3, 5), 16) + parseInt(c.slice(5), 16) > 320,
   )
+  const beats = lines.map(spoken)
+  // Dialogue gets time by length. The other starters time their action to even beats.
+  const weight = beats.map((x) => (opts.type === 'duo' ? 4 + x.caption.split(/\s+/).length : 1))
+  const total = weight.reduce((a, w) => a + w, 0)
+  let passed = 0
+  beats.forEach((x, i) => {
+    x.at = Math.round((passed * duration * 1000) / total) / 1000
+    passed += weight[i]
+  })
+  const sfx = (kind.sfx || [])
+    .filter(([i, dt]) => beats[i] && beats[i].at + dt < duration)
+    .map(([i, dt, sound]) => ({ at: Math.round((beats[i].at + dt) * 1000) / 1000, sound }))
   return validate({
     type: opts.type,
     ...(opts.type === 'orbit' ? { device: opts.device || 'auto' } : {}),
@@ -124,10 +170,8 @@ function draft(opts, refs = []) {
     format: opts.format || (wide ? 'wide' : 'vertical'),
     accent: accent || '#ffbe45',
     style: opts.style || kind.style,
-    beats: lines.map((caption, i) => ({
-      at: Math.round((i * duration * 1000) / lines.length) / 1000,
-      caption: caption.trim(),
-    })),
+    beats: beats.map(({ at, ...x }) => ({ at, ...x })),
+    ...(sfx.length ? { sfx } : {}),
   })
 }
 function writeJSON(file, data) {
@@ -143,11 +187,14 @@ function stamp(sec) {
 }
 function subtitles(b) {
   return b.beats
-    .map(({ at, caption }, i) =>
-      [i + 1, stamp(at) + ' --> ' + stamp(b.beats[i + 1]?.at ?? b.duration), caption, ''].join(
-        '\n',
-      ),
+    .map(({ at, caption, who }, i) =>
+      [
+        i + 1,
+        stamp(at) + ' --> ' + stamp(b.beats[i + 1]?.at ?? b.duration),
+        (who ? speakers[who] + ': ' : '') + caption,
+        '',
+      ].join('\n'),
     )
     .join('\n')
 }
-module.exports = { types, catalog, validate, draft, writeJSON, readBrief, subtitles }
+module.exports = { types, speakers, catalog, validate, draft, writeJSON, readBrief, subtitles }

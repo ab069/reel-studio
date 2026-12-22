@@ -196,6 +196,7 @@ function start() {
           return json({
             out,
             backend: require(path.join(dir, out, 'settings.json')).backend || 'Canvas CPU',
+            stiff: require(path.join(dir, out, 'checks.json')).stiff,
           })
         }
         throw Error('Unknown command')

@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware]]'
+  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware]]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -35,7 +35,7 @@ function setupEngine() {
   if (!fs.existsSync(path.join(engine, 'engine', 'vendor', 'three.module.js')))
     launch(['engine/setup.mjs'])
 }
-function narrate(folder) {
+function narrate(folder, fit) {
   readBrief(folder)
   if (fs.existsSync(path.join(folder, 'voice.wav')))
     throw Error('Move your existing voice.wav before creating another recording.')
@@ -63,7 +63,7 @@ function narrate(folder) {
     ])
   }
   exec(python, ['production/models.py'])
-  exec(python, ['production/narrate.py', folder])
+  exec(python, ['production/narrate.py', folder, ...(fit ? ['--fit'] : [])])
 }
 function locate(id, output = false) {
   if (
@@ -152,6 +152,9 @@ async function build(folder, quality, flags) {
     'Passed automated checks. Watch the MP4 and listen before sharing.\n' +
       path.join(out, 'video.mp4'),
   )
+  const { stiff } = JSON.parse(fs.readFileSync(path.join(out, 'checks.json'), 'utf8'))
+  if (stiff.length)
+    console.log('Looks stiff. Add a cut or new action unless you planned it: ' + stiff.join(', '))
   console.log(
     'Recheck with node go.cjs check ' + path.relative(projects, out).split(path.sep).join('/'),
   )
@@ -219,14 +222,15 @@ async function menu() {
     console.log('\nREEL STUDIO\nWhat would you like to make?')
     const keys = Object.keys(types)
     keys.forEach((key, i) => console.log('  ' + (i + 1) + '  ' + types[key].name))
-    console.log('  7  Open the advanced studio in a browser')
+    const last = String(keys.length + 1)
+    console.log('  ' + last + '  Open the advanced studio in a browser')
     const answer = await ask('Choose a number [1] ')
-    if (answer === '7') {
+    if (answer === last) {
       setupEngine()
       return launch(['server/server.mjs'])
     }
     const type = keys[Number(answer || 1) - 1]
-    if (!type) throw Error('Choose a number from 1 through 7.')
+    if (!type) throw Error('Choose a number from 1 through ' + last + '.')
     const sample = await ask('Local sample video paths separated by ; or press Enter to skip ')
     await start(
       { type },
@@ -257,6 +261,7 @@ async function main() {
       duration: { type: 'string' },
       format: { type: 'string' },
       custom: { type: 'boolean' },
+      fit: { type: 'boolean' },
       help: { type: 'boolean' },
       hardware: { type: 'boolean' },
     },
@@ -323,7 +328,7 @@ async function main() {
     )
   if (cmd === 'design') return design(locate(args[0]), args[1])
   if (cmd === 'eleven') return require('./src/speech.cjs').speak(locate(args[0]))
-  if (cmd === 'voice') return narrate(locate(args[0]))
+  if (cmd === 'voice') return narrate(locate(args[0]), flags.fit)
   const { proof, check } = require('./src/render.cjs')
   if (cmd === 'check') return console.log(check(locate(args[0], true)))
   if (cmd === 'proof' || cmd === 'render') {

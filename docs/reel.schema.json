@@ -13,6 +13,7 @@
     "type": {
       "enum": [
         "orbit",
+        "duo",
         "story",
         "count",
         "match",
@@ -44,6 +45,7 @@
       ]
     },
     "lines": {
+      "description": "Start a line with Pip: or Vale: to give it to that speaker.",
       "type": "array",
       "minItems": 2,
       "maxItems": 100,

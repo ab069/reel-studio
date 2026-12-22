@@ -40,8 +40,11 @@ async function speak(folder) {
   for (const [i, beat] of b.beats.entries()) {
     const text = beat.caption.replace(/\[[^\]]*\]/g, '').trim()
     if (!text) continue
+    // A second voice for a named speaker, such as ELEVENLABS_VOICE_ID_PIP.
+    const voice = (beat.who && process.env['ELEVENLABS_VOICE_ID_' + beat.who.toUpperCase()]) || id
+    if (!/^\w{1,64}$/.test(voice)) throw Error('Check the ElevenLabs voice ID for ' + beat.who + '.')
     const r = await fetch(
-      'https://api.elevenlabs.io/v1/text-to-speech/' + id + '?output_format=mp3_44100_128',
+      'https://api.elevenlabs.io/v1/text-to-speech/' + voice + '?output_format=mp3_44100_128',
       {
         method: 'POST',
         redirect: 'error',

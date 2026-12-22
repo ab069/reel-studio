@@ -37,7 +37,7 @@ node go.cjs voice ID
 node go.cjs render ID --quality full
 ```
 
-The first command creates a local `.venv`, installs [voice packages](../production/voice-requirements.txt), downloads the two Kokoro files from their release and verifies SHA-256 hashes. Allow several hundred MB for models and libraries. No recording is uploaded. Set `REEL_PYTHON` to an existing Python executable with those packages to skip environment setup. Set `KOKORO_MODELS` for existing model files. The default voice is `af_heart`. Put silent directions inside square brackets. Shorten any line that runs past its beat. Move the existing WAV before regenerating speech after a script edit.
+The first command creates a local `.venv`, installs [voice packages](../production/voice-requirements.txt), downloads the two Kokoro files from their release and verifies SHA-256 hashes. Allow several hundred MB for models and libraries. No recording is uploaded. Set `REEL_PYTHON` to an existing Python executable with those packages to skip environment setup. Set `KOKORO_MODELS` for existing model files. Lines without a speaker use `af_heart`. Pip and Vale have their own voices. Add `--fit` to move the beats to follow the speech. See [acting](acting.md). Put silent directions inside square brackets. Shorten any line that runs past its beat. Move the existing WAV before regenerating speech after a script edit.
 
 ## Use the HTML studio or design a custom style
 
@@ -113,7 +113,7 @@ Run `python production/vector2d/render_units.py projects/film` to write shots to
 
 ## Check the installation
 
-Run `node go.cjs doctor` then `npm test`. The tests draw and seek all five starters, validate timing, encode a custom scene, reanalyze it and check failure cases.
+Run `node go.cjs doctor` then `npm test`. The tests draw and seek every starter, validate timing, encode a custom scene, reanalyze it and check failure cases.
 
 * If your package registry blocks installation, use your approved npm registry and retry `npm ci --include=optional --ignore-scripts`. The lockfiles use public npm packages.
 * The local renderer prefers system media tools and falls back to platform npm builds. Set `FFMPEG_PATH` and `FFPROBE_PATH` to executable paths on unsupported systems. Update your media tools before opening untrusted files.
