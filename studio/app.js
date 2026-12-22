@@ -150,39 +150,120 @@ $('render').onclick = () =>
       ),
     )
   })
-function search() {
-  const q = $('query').value.toLowerCase()
-  const rows = [
-    ...lib.styles.map((s) => [
-      'C++ ' + s.number + ' · ' + s.style,
-      s.mechanism + ' ' + s.risk,
-      '/still/' + s.number,
-    ]),
-    ...lib.catalog.map((s) => [
-      'HTML ' + s.id + ' · ' + s.name_en,
-      s.blurb_en,
-      '/html-still/' + s.id,
-    ]),
-  ].filter(([name, description]) => (name + ' ' + description).toLowerCase().includes(q))
-  $('matches').replaceChildren(
-    new Option('Choose a guide (' + rows.length + ')', ''),
-    ...rows.map(([a, b]) => new Option(a, a + ' — ' + b)),
-  )
-  $('matches').onchange = () => {
-    guide = $('matches').value
-    $('recipe').textContent = guide
-    const row = rows[$('matches').selectedIndex - 1]
-    const still = $('still')
-    still.replaceChildren()
-    if (!row) return
-    const image = media(row[2])
-    image.alt = row[0] + ' design preview'
-    image.onerror = () => {
-      if (image.parentNode === still) still.textContent = 'Preview unavailable for this design.'
-    }
-    still.append(image)
+let designs = [],
+  filter = 'All',
+  chosen,
+  position = 0
+function gallery() {
+  const open = location.hash === '#gallery'
+  document.querySelector('main').hidden = open
+  $('saved').hidden = open
+  $('gallery').hidden = !open
+  const link = document.querySelector('.browse')
+  link.href = open ? '#editor-top' : '#gallery'
+  link.textContent = open ? '← Back to editor' : 'Style gallery'
+  if (!open) $('detail').close()
+  if (open && !$('grid').childElementCount) search()
+  window.scrollTo(0, open ? position : 0)
+  if (location.hash === '#library') $('library').scrollIntoView({ block: 'center' })
+}
+function preview(d) {
+  const img = media(d.src)
+  img.alt = d.name + ' design preview'
+  return img
+}
+function selectGuide(d) {
+  chosen = d
+  guide = d ? d.label + ' · ' + d.name + ' — ' + d.text : ''
+  $('still').replaceChildren(...(d ? [preview(d)] : []))
+  $('recipe').textContent = guide || 'Choose a design to include in your agent brief.'
+  $('clearGuide').hidden = !d
+  for (const card of $('grid').children)
+    card.setAttribute('aria-pressed', String(card.dataset.label === d?.label))
+}
+function inspect(d) {
+  $('large').replaceChildren(preview(d))
+  $('engine').textContent = d.label
+  $('designName').textContent = d.name
+  $('description').textContent = d.text
+  $('detail').showModal()
+  $('choose').onclick = () => {
+    selectGuide(d)
+    $('detail').close()
+    location.hash = 'library'
   }
-  $('matches').onchange()
+}
+function search() {
+  const q = $('query').value.trim().toLowerCase()
+  const rows = designs.filter(
+    (d) => (filter === 'All' || filter === d.kind) && d.search.includes(q),
+  )
+  $('total').textContent = rows.length + ' designs'
+  $('empty').hidden = !!rows.length
+  $('grid').replaceChildren(
+    ...rows.map((d) => {
+      const card = document.createElement('button')
+      card.className = d.kind === 'HTML' ? 'portrait' : 'landscape'
+      card.dataset.label = d.label
+      card.setAttribute('aria-pressed', String(chosen === d))
+      const img = document.createElement('img')
+      img.loading = 'lazy'
+      img.decoding = 'async'
+      img.alt = ''
+      img.src = d.src
+      img.onerror = () => {
+        img.alt = 'Preview unavailable'
+      }
+      const name = document.createElement('span'),
+        tag = document.createElement('small')
+      name.textContent = d.name
+      tag.textContent = d.label
+      card.append(img, tag, name)
+      card.onclick = () => inspect(d)
+      return card
+    }),
+  )
+}
+function setupGallery() {
+  const cpp = lib.styles.map((s) => ({
+    kind: 'C++',
+    label: 'C++ ' + s.number,
+    name: s.style,
+    text: s.mechanism + ' ' + s.risk,
+    src: '/still/' + s.number,
+  }))
+  const html = lib.catalog.map((s) => ({
+    kind: 'HTML',
+    label: 'HTML ' + s.id,
+    name: s.name_en,
+    text: s.blurb_en,
+    src: '/html-still/' + s.id,
+  }))
+  for (let i = 0; i < Math.max(cpp.length, html.length * 4); i += 4)
+    designs.push(
+      ...cpp.slice(i, i + 2),
+      ...html.slice(i / 4, i / 4 + 1),
+      ...cpp.slice(i + 2, i + 4),
+    )
+  for (const d of designs) d.search = [d.label, d.name, d.text].join(' ').toLowerCase()
+  for (const button of $('filters').children)
+    button.onclick = () => {
+      filter = button.textContent
+      for (const el of $('filters').children) el.setAttribute('aria-pressed', String(el === button))
+      search()
+      window.scrollTo(0, 0)
+    }
+  $('query').oninput = () => {
+    search()
+    window.scrollTo(0, 0)
+  }
+  $('clearGuide').onclick = () => selectGuide(null)
+  window.addEventListener('scroll', () => {
+    if (!$('gallery').hidden) position = scrollY
+  })
+  window.addEventListener('hashchange', gallery)
+  history.scrollRestoration = 'manual'
+  gallery()
 }
 $('copy').onclick = async () => {
   const prompt =
@@ -248,8 +329,7 @@ api('/library')
       $('tiles').append(b)
     }
     pick('orbit')
-    search()
-    $('query').oninput = search
+    setupGallery()
     return list()
   })
   .catch((e) => say(e.message))

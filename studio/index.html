@@ -6,7 +6,7 @@
   /><title>Reel Studio</title
   ><link rel="stylesheet" href="/app.css" />
   <header>
-    <strong><i>▶</i> Reel Studio</strong><span>● &nbsp; Local workspace</span
+    <strong><i>▶</i> Reel Studio</strong><a class="browse" href="#gallery">Style gallery</a
     ><select id="saved" aria-label="Open project">
       <option value="">Open project…</option>
     </select>
@@ -57,21 +57,12 @@
         </details>
         <button class="primary">Create new project &amp; preview →</button>
       </form>
-      <details id="library">
-        <summary>Explore 793 style guides</summary>
-        <p>
-          Choose a recipe for your agent to adapt. The starter animation stays visible until the new
-          shot is ready.
-        </p>
-        <input
-          type="search"
-          id="query"
-          placeholder="Search styles, e.g. neon"
-          aria-label="Search styles"
-        /><select id="matches" aria-label="Style guide"></select>
+      <div id="library">
+        <a href="#gallery">Browse the style gallery ↗</a>
         <div id="still"></div>
-        <p id="recipe"></p>
-      </details>
+        <p id="recipe">Choose a design to include in your agent brief.</p>
+        <button id="clearGuide" hidden>Remove design</button>
+      </div>
       <button id="copy">Copy brief for ChatGPT or Codex</button>
       <details>
         <summary>Import a script from your agent</summary>
@@ -101,5 +92,33 @@
       <p id="hint"></p>
     </aside>
   </main>
+  <div id="gallery" hidden>
+    <div class="intro">
+      <h1>Style gallery</h1>
+      <span id="total" role="status"></span>
+    </div>
+    <div class="tools">
+      <div id="filters" role="group" aria-label="Filter by engine">
+        <button aria-pressed="true">All</button><button aria-pressed="false">C++</button
+        ><button aria-pressed="false">HTML</button>
+      </div>
+      <input
+        type="search"
+        id="query"
+        placeholder="Search by name, look or number"
+        aria-label="Search designs"
+      />
+    </div>
+    <div id="grid"></div>
+    <p id="empty" hidden>No designs match. Try another keyword or choose All.</p>
+  </div>
+  <dialog id="detail" aria-labelledby="designName">
+    <form method="dialog"><button aria-label="Close preview">×</button></form>
+    <div id="large"></div>
+    <small id="engine"></small>
+    <h2 id="designName"></h2>
+    <p id="description"></p>
+    <button id="choose" class="primary">Use in agent brief</button>
+  </dialog>
   <script src="/app.js"></script>
 </html>

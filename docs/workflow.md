@@ -34,7 +34,7 @@ For manual time cues edit projects/ID/brief.json. The first beat starts at zero.
 
 ## Create a custom C++ shot
 
-The library includes 630 stills, recipes and source examples plus 163 HTML guides. A guide needs a person or coding agent to create an original shot. Selecting a recipe includes its instructions in the copied brief. It does not automatically restyle footage.
+The library includes 630 stills, recipes and source examples plus 163 HTML guides. A guide needs a person or coding agent to create an original shot. Open **Style gallery**, filter by engine and search for a look. Open a thumbnail and choose **Use in agent brief**. The editor shows the selected preview and includes the recipe in your copied brief. Use **Remove design** to clear it. It does not automatically restyle footage.
 
 ```sh
 python -X utf8 vendor/cpp/styles.py find "neon rain"

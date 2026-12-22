@@ -20,6 +20,12 @@ On Windows you can double-click **go.cmd**. First launch downloads locked npm de
 
 ![The Reel Studio editor with six scene starters and Orbit selected](docs/studio.png)
 
+## Browse the style gallery
+
+Open **Style gallery** at the top of the editor. Browse all 793 thumbnails, filter by **C++** or **HTML**, or search by name, number or visual description. Select a card for a larger image and choose **Use in agent brief** to bring the guide into your project. Copy the brief to have an agent adapt the design.
+
+![Reel Studio gallery with mixed C++ and HTML previews](docs/gallery.png)
+
 ## Your computer, your choice
 
 2D runs on the CPU. Orbit uses hardware WebGL when available and falls back to the same scene on CPU. You can choose CPU directly. The [optional Colab notebook](orbit/Colab.ipynb) renders Orbit on a hosted NVIDIA GPU. Bring the MP4 back for captions and sound. No GPU, Python, account or API key is required for local starter videos.
