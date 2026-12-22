@@ -263,6 +263,7 @@ async function main() {
       custom: { type: 'boolean' },
       fit: { type: 'boolean' },
       help: { type: 'boolean' },
+      go: { type: 'boolean' },
       hardware: { type: 'boolean' },
     },
   })
@@ -271,6 +272,15 @@ async function main() {
   if (cmd === 'studio') {
     setupEngine()
     return launch(['server/server.mjs'])
+  }
+  if (cmd === 'clip') {
+    // Plans only, unless --go is given. Needs FAL_KEY to send anything.
+    const { submit } = require('./src/clips.cjs')
+    const job = JSON.parse(fs.readFileSync(args[0], 'utf8').replace(/^\uFEFF/, ''))
+    const ledger = path.join(projects, 'clips-ledger.jsonl')
+    fs.mkdirSync(projects, { recursive: true })
+    const out = await submit(job, { go: !!flags.go, ledger })
+    return console.log(JSON.stringify(out, null, 2))
   }
   if (!fs.existsSync(path.join(__dirname, 'node_modules', '@napi-rs', 'canvas')) ||
     !fs.existsSync(path.join(__dirname, 'node_modules', 'puppeteer-core'))) install(__dirname)
