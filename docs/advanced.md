@@ -28,6 +28,26 @@ node go.cjs render ID --custom --quality full
 
 The checker prints a repeatable command like `node go.cjs check story-ABC123/full-AbC123`. Each delivery keeps a copy of the brief and a review grid from the actual MP4. Retain your scene code and voice recording with the project for future edits.
 
+## AI video clips
+
+These commands use [fal.ai](https://fal.ai). Planning is free and sends nothing. `--go` spends money, so check the plan first. Set `FAL_KEY` in your local environment, and copy the model ID and price per clip from the model page. `maxCost` is your cap for the whole run, based on the price you typed.
+
+```sh
+node go.cjs character add noora "indigo headscarf, brown gloves, leather satchel"
+node go.cjs storyboard board.json
+node go.cjs storyboard board.json --go
+node go.cjs clip-get MODEL REQUEST_ID
+```
+
+A `board.json` looks like this. A single clip uses the same fields with `prompt` and `clips` in place of `shots`.
+
+```json
+{ "model": "owner/model", "unitPrice": 0.5, "maxCost": 1, "style": "painterly anime",
+  "shots": [{ "prompt": "she crosses a bridge", "cast": ["noora"] }, { "prompt": "she looks back", "cast": ["noora"] }] }
+```
+
+`clip-get` waits for a clip and prints its video link. Request IDs are kept in `projects/clips-ledger.jsonl`. Characters are text descriptions, so faces can differ between shots.
+
 ## Add speech
 
 Drop a synchronized WAV in `projects/ID/voice.wav`, or install Python 3.12 and ask for English narration.

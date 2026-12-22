@@ -8,7 +8,7 @@ const { types, catalog, draft, writeJSON, readBrief } = require('./src/brief.cjs
 const engine = path.join(__dirname, 'vendor', 'lumreels')
 const projects = path.join(__dirname, 'projects')
 const usage =
-  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware]]'
+  'node go.cjs [setup | ui | job FILE [--quality draft] | demo | new orbit [--device auto|cpu|gpu] | analyze FILE... | new TYPE [--sample FILE] [--title TITLE] [--lines "a|b"] [--duration 12] [--format wide] [--quality draft] | proof ID [--custom] | voice ID [--fit] | eleven ID | render ID [--quality full] [--custom] | check ID/EXPORT | styles [TERM] | design ID [STYLE] | studio | doctor [--hardware] | clip JOB.json [--go] | storyboard BOARD.json [--go] | character [add NAME "LOOK"] | clip-get MODEL REQUEST_ID]'
 function install(dir) {
   console.log('Installing locked packages in ' + dir)
   const args = ['ci', '--no-audit', '--no-fund', '--ignore-scripts', '--include=optional']
@@ -281,6 +281,30 @@ async function main() {
     fs.mkdirSync(projects, { recursive: true })
     const out = await submit(job, { go: !!flags.go, ledger })
     return console.log(JSON.stringify(out, null, 2))
+  }
+  if (cmd === 'character' || cmd === 'storyboard' || cmd === 'clip-get') {
+    const characters = require('./src/characters.cjs')
+    const file = path.join(projects, 'characters.json')
+    fs.mkdirSync(projects, { recursive: true })
+    const print = (data) => console.log(JSON.stringify(data, null, 2))
+    if (cmd === 'clip-get') {
+      if (!process.env.FAL_KEY) throw Error('Set FAL_KEY in your local environment.')
+      return print(await require('./src/clips.cjs').result(args[0], args[1]))
+    }
+    if (cmd === 'character') {
+      if (args[0] === 'add') return print(characters.add(file, args[1], args[2]))
+      return print(characters.load(file))
+    }
+    const data = JSON.parse(fs.readFileSync(args[0], 'utf8').replace(/^\uFEFF/, ''))
+    const board = require('./src/storyboard.cjs').storyboard(data, characters.load(file))
+    if (!flags.go) return print({ status: 'planned', note: 'Nothing sent. Re-run with --go to spend ' + board.total + '.', ...board })
+    const { submit } = require('./src/clips.cjs')
+    const ledger = path.join(projects, 'clips-ledger.jsonl')
+    for (const [i, shot] of board.plans.entries()) {
+      const out = await submit({ ...shot, input: data.input }, { go: true, ledger })
+      console.log('Shot ' + (i + 1) + ' submitted: ' + out.request_ids[0])
+    }
+    return
   }
   if (!fs.existsSync(path.join(__dirname, 'node_modules', '@napi-rs', 'canvas')) ||
     !fs.existsSync(path.join(__dirname, 'node_modules', 'puppeteer-core'))) install(__dirname)

@@ -43,7 +43,7 @@ async function submit(job, { go = false, fetchImpl = fetch, key = process.env.FA
 
 async function result(model, requestId, { fetchImpl = fetch, key = process.env.FAL_KEY, attempts = 60, wait = 5000 } = {}) {
   const headers = { Authorization: 'Key ' + key }
-  const base = API + model + '/requests/' + requestId
+  const base = API + model.split('/').slice(0, 2).join('/') + '/requests/' + requestId
   for (let i = 0; i < attempts; i++) {
     const s = await (await fetchImpl(base + '/status', { headers, redirect: 'error' })).json()
     if (s.status === 'COMPLETED') {

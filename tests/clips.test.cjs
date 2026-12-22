@@ -46,7 +46,12 @@ test('result polls until completed and reports failures', async () => {
     if (url.endsWith('/status')) return new Response(JSON.stringify({ status: s++ < 1 ? 'IN_PROGRESS' : 'COMPLETED' }))
     return new Response(JSON.stringify({ video: { url: 'https://example.com/v.mp4' } }))
   }
-  const out = await result('owner/video-model', 'r1', { fetchImpl, wait: 1 })
+  const seen = []
+  const out = await result('owner/video-model/text-to-video', 'r1', {
+    fetchImpl: (url) => (seen.push(url), fetchImpl(url)),
+    wait: 1,
+  })
+  assert.equal(seen[0], 'https://queue.fal.run/owner/video-model/requests/r1/status')
   assert.equal(out.video.url, 'https://example.com/v.mp4')
   const failing = async (url) =>
     new Response(JSON.stringify(url.endsWith('/status') ? { status: 'COMPLETED', error: 'bad prompt' } : {}))

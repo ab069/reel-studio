@@ -1,0 +1,21 @@
+const test = require('node:test')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const os = require('node:os')
+const path = require('node:path')
+const { load, add, describe } = require('../src/characters.cjs')
+const { storyboard } = require('../src/storyboard.cjs')
+
+test('saves a cast and adds each look to the shot prompt', (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cast-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const file = path.join(dir, 'characters.json')
+  assert.deepEqual(load(file), {})
+  add(file, 'Noora', 'indigo headscarf, brown gloves.')
+  const board = { model: 'owner/m', unitPrice: 1, maxCost: 1, shots: [{ prompt: 'she walks', cast: ['noora'] }] }
+  assert.equal(storyboard(board, load(file)).plans[0].prompt, 'noora: indigo headscarf, brown gloves. she walks')
+  assert.equal(describe(load(file), []), '')
+  assert.throws(() => storyboard(board, {}), /Unknown character/)
+  assert.throws(() => add(file, '__proto__', 'x'), /Name/)
+  assert.throws(() => add(file, 'ok', ' '), /1–400/)
+})
