@@ -45,14 +45,14 @@
       ]
     },
     "lines": {
-      "description": "Start a line with Pip: or Vale: to give it to that speaker.",
+      "description": "In duo, start a line with a speaker and a mood, such as Pip (angry): or Vale (sly):. Moods are calm, happy, worried, shock, angry, sad, sly, confused, proud and strain. The text after the colon has at most 78 characters.",
       "type": "array",
       "minItems": 2,
       "maxItems": 100,
       "items": {
         "type": "string",
         "minLength": 1,
-        "maxLength": 78
+        "maxLength": 96
       }
     }
   }

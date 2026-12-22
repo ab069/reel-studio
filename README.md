@@ -51,7 +51,7 @@ Read the [complete workflow](docs/workflow.md) for the style browser, reference 
 | Starter | What happens |
 | --- | --- |
 | `orbit` | A moon circles a ringed planet or you supply a rendered shot. |
-| `duo` | A fox and a cat argue over a bitten cookie, with expressions, lip movement and camera cuts. |
+| `duo` | A fox and a cat act out your dialogue, with expressions, lip movement and camera cuts. Write `Pip (angry): Who took it?` to [direct them](docs/acting.md). |
 | `story` | A courier gets a suspicious package back from a cat. |
 | `match` | A bird asks which star matches its striped example. |
 | `count` | Power up a workshop one bolt at a time. |

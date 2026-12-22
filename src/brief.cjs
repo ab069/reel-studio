@@ -3,6 +3,19 @@ const path = require('node:path')
 const { effects } = require('./sound.cjs')
 const catalog = require('../vendor/lumreels/templates/catalog.json')
 const speakers = { pip: 'Pip', vale: 'Vale' }
+// The faces a duo line can ask for, each with the sound that helps it land, if any.
+const moods = {
+  calm: null,
+  happy: null,
+  worried: null,
+  shock: 'boing',
+  angry: 'thud',
+  sad: null,
+  sly: 'whoosh',
+  confused: null,
+  proud: 'bell',
+  strain: null,
+}
 const types = {
   duo: {
     name: 'Two-character comedy with acting',
@@ -118,6 +131,8 @@ function validate(b) {
     text(beat.caption, 78, 'Caption ' + (i + 1))
     if (beat.who !== undefined && !Object.hasOwn(speakers, beat.who))
       throw Error('Beat ' + (i + 1) + ' speaker must be ' + Object.keys(speakers).join(' or '))
+    if (beat.mood !== undefined && !(beat.who && Object.hasOwn(moods, beat.mood)))
+      throw Error('Beat ' + (i + 1) + ' mood needs a speaker and one of ' + Object.keys(moods).join(', '))
   }
   if (b.sfx !== undefined && !Array.isArray(b.sfx)) throw Error('Use a list for sfx.')
   for (const s of b.sfx || [])
@@ -128,11 +143,19 @@ function validate(b) {
     throw Error('Unknown studio style. Try node go.cjs styles')
   return b
 }
-// "Pip: Hello" gives the line to Pip. The name stays out of the caption and the speech.
+// "Pip (angry): Hello" gives the line and the mood to Pip. Both stay out of the caption and the speech.
 function spoken(line) {
-  const [, name, rest] = line.trim().match(/^(pip|vale):\s*(.*)$/i) || []
-  return name ? { caption: rest, who: name.toLowerCase() } : { caption: line.trim() }
+  const [, name, mood, rest] = line.trim().match(/^(pip|vale)\s*(?:\(([^)]*)\)\s*)?:\s*(.*)$/i) || []
+  if (!name) return { caption: line.trim() }
+  return {
+    caption: rest,
+    who: name.toLowerCase(),
+    ...(mood === undefined ? {} : { mood: mood.trim().toLowerCase() }),
+  }
 }
+// The cookie script has its own props and action. Any other duo script is acted from its moods.
+const isCookie = (beats) =>
+  beats.map((x) => x.caption).join('\n') === types.duo.lines.map((x) => spoken(x).caption).join('\n')
 function draft(opts, refs = []) {
   const kind = types[opts.type]
   if (typeof opts.type !== 'string' || !Object.hasOwn(types, opts.type))
@@ -159,7 +182,11 @@ function draft(opts, refs = []) {
     x.at = Math.round((passed * duration * 1000) / total) / 1000
     passed += weight[i]
   })
-  const sfx = (kind.sfx || [])
+  const cues =
+    opts.type === 'duo' && !isCookie(beats)
+      ? beats.flatMap((x, i) => (moods[x.mood] && x.mood !== beats[i - 1]?.mood ? [[i, 0.1, moods[x.mood]]] : []))
+      : kind.sfx || []
+  const sfx = cues
     .filter(([i, dt]) => beats[i] && beats[i].at + dt < duration)
     .map(([i, dt, sound]) => ({ at: Math.round((beats[i].at + dt) * 1000) / 1000, sound }))
   return validate({
@@ -197,4 +224,4 @@ function subtitles(b) {
     )
     .join('\n')
 }
-module.exports = { types, speakers, catalog, validate, draft, writeJSON, readBrief, subtitles }
+module.exports = { types, speakers, moods, isCookie, catalog, validate, draft, writeJSON, readBrief, subtitles }

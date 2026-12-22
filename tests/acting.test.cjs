@@ -5,7 +5,8 @@ const os = require('node:os')
 const path = require('node:path')
 const { spawnSync } = require('node:child_process')
 const { createCanvas } = require('@napi-rs/canvas')
-const { draft, validate, subtitles } = require('../src/brief.cjs')
+const { draft, validate, subtitles, moods, isCookie } = require('../src/brief.cjs')
+const { direct, POSES, REACT } = require('../src/direct.cjs')
 const { stiffness, root } = require('../src/media.cjs')
 const { effects, effect, voiceLevels, levelAt, chatter } = require('../src/sound.cjs')
 const acting = require('../src/rigs/acting.cjs')
@@ -26,6 +27,41 @@ test('speaker names set the voice and stay out of the caption', () => {
   assert.throws(() => validate({ ...b, beats: [{ ...b.beats[0], who: 'toString' }, b.beats[1]] }))
   assert.throws(() => validate({ ...b, sfx: [{ at: 1, sound: 'constructor' }] }))
   assert.throws(() => validate({ ...b, sfx: [{ at: b.duration, sound: 'pop' }] }))
+})
+test('a mood directs the line and stays out of the caption', () => {
+  const b = draft({ type: 'duo', lines: ['Pip (Angry): Who took it?', 'vale ( sly ) : Not me', 'Hm (sad): plain'] })
+  assert.deepEqual(b.beats.map((x) => [x.who, x.mood, x.caption]), [
+    ['pip', 'angry', 'Who took it?'],
+    ['vale', 'sly', 'Not me'],
+    [undefined, undefined, 'Hm (sad): plain'],
+  ])
+  assert.deepEqual(b.sfx.map((x) => x.sound), ['thud', 'whoosh'])
+  for (const bad of ['furious', '', 'toString']) assert.throws(() => draft({ type: 'duo', lines: ['Pip (' + bad + '): Hi', 'Vale: Hi'] }), /mood/)
+  assert.throws(() => validate({ ...b, beats: [{ at: 0, caption: 'x', mood: 'sad' }, b.beats[1]] }), /mood/)
+  const names = Object.keys(moods).sort()
+  for (const table of [acting.FACES, POSES, REACT]) assert.deepEqual(Object.keys(table).sort(), names)
+})
+test('direction covers every line, stays in order and always cuts', () => {
+  const lines = ['Narration first', 'Pip (sad): One', 'Pip (sad): Two', 'Vale: Three?', 'Pip (happy): Four']
+  for (const duration of [8, 60]) {
+    const b = draft({ type: 'duo', lines, duration })
+    const { keys, shots } = direct(b)
+    assert.equal(keys.pip[0][0], 0)
+    assert.equal(keys.vale[0][0], 0)
+    for (const rows of [keys.pip, keys.vale, shots])
+      for (let i = 1; i < rows.length; i++) assert.ok(rows[i][0] > rows[i - 1][0])
+    for (let i = 1; i < shots.length; i++) {
+      assert.notEqual(shots[i][1], shots[i - 1][1])
+      assert.ok(shots[i][0] - shots[i - 1][0] < 4)
+    }
+    for (const x of b.beats) assert.ok(shots.some(([at]) => at === x.at))
+  }
+})
+test('only the original captions play the cookie scene', () => {
+  assert.ok(isCookie(draft({ type: 'duo' }).beats))
+  const mine = draft({ type: 'duo', lines: ['Pip (happy): Hello', 'Vale: Hi'] })
+  assert.ok(!isCookie(mine.beats))
+  assert.deepEqual(mine.sfx, undefined)
 })
 test('every face draws differently on both characters at each head turn', () => {
   const c = createCanvas(300, 380)

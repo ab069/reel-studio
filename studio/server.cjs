@@ -3,7 +3,7 @@ const http = require('node:http'),
   path = require('node:path')
 const { execFile } = require('node:child_process')
 const { promisify } = require('node:util')
-const { types, catalog, draft, writeJSON, readBrief } = require('../src/brief.cjs')
+const { types, moods, catalog, draft, writeJSON, readBrief } = require('../src/brief.cjs')
 const root = path.resolve(__dirname, '..'),
   projects = path.join(root, 'projects')
 const styles = require('../orbit/styles.json').sort((a, b) => a.number - b.number)
@@ -113,6 +113,7 @@ function start() {
         if (p === '/library')
           return json({
             types,
+            moods,
             styles,
             catalog: catalog.map(({ id, name_en, blurb_en }) => ({ id, name_en, blurb_en })),
           })
