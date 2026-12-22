@@ -26,6 +26,7 @@ The compact studio brings several workflows into one folder. The local cartoons 
 | Production technique | Reusable source | Direction |
 | --- | --- | --- |
 | Stick-figure stories | [Cast](../src/rigs/cast.cjs) | Pose characters from the feet up. Keep contacts stable, offset the tail and scarf, and let a glance precede a reach. |
+| Acting and dialogue | [Pip and Vale](../src/rigs/acting.cjs) | Look, react, then move. See [the acting guide](acting.md). |
 | Bird lessons | [Bird](../src/rigs/bird.cjs) | Animate the bill, crest and wings separately. Freeze the targets while the viewer chooses. |
 | Workshop lessons | [Worker](../src/rigs/worker.cjs) | Combine boots, arms, head and hat around a fixed pelvis. Place one new object on each count. |
 | Perception experiments | [Station](../src/rigs/station.cjs) | Use the same drawing call for both test objects. Vary only the surroundings, then remove them for the reveal. |
@@ -45,7 +46,7 @@ Use [the brief](../src/brief.cjs) to set the title, format, integer duration in 
 
 Start with [the floating parcel](../examples/scene.cjs). Copy it into your new project folder as `scene.cjs` and use `--custom` for both proof and render. A custom file is executable Node code, so only use code you wrote or reviewed. Ordinary reference analysis reads media only.
 
-The renderer calls the exported function for every frame. `g` is the Canvas context, `t` is time in seconds, `p` goes from 0 to 1 across the film, `i` is the current beat index, `u` is progress within that beat, `beat` contains the current line and `b` is the full brief. The function also receives shape helpers and rig factories. See [the five scene functions](../src/scenes.cjs).
+The renderer calls the exported function for every frame. `g` is the Canvas context, `t` is time in seconds, `p` goes from 0 to 1 across the film, `i` is the current beat index, `u` is progress within that beat, `beat` contains the current line and `b` is the full brief. The function also receives shape helpers and rig factories. See [the scene functions](../src/scenes.cjs).
 
 Use the shared 540 × 960 stage. The rounded scene window spans x 14–526 and y 234–682. Keep important action inside x 35–500 and y 260–650. In wide format the stage moves to the right of the caption column. Draw positions as functions of time. A proof, a retake and a final render should agree at a given timestamp. Use arcs for jumps, a fixed floor for feet and a clear change of expression on the reveal.
 
@@ -53,6 +54,6 @@ For a series, give every episode its own project and script. Reuse the rig, then
 
 ## Finish with two reviews
 
-[Rendering](../src/render.cjs) stores a proof before encoding. The generated score uses pitched bell notes and a bass accent aligned to caption changes. A local voice track lowers the music bed. The same cue timings supply the SRT. Canvas sends raw frames to FFmpeg, which produces H.264 video and stereo AAC. A new version is created for each successful render.
+[Rendering](../src/render.cjs) stores a proof before encoding. The generated score uses pitched bell notes and a bass accent aligned to caption changes. A local voice track lowers the music just before each line and opens the speaker's mouth. The mix is levelled towards -16 LUFS; very short films can land one or two LU quieter. The same cue timings supply the SRT. Canvas sends raw frames to FFmpeg, which produces H.264 video and stereo AAC. A new version is created for each successful render.
 
 The checker measures dimensions, frame count, pixel format, codecs, duration and audio length. It decodes the full export, measures a mono peak and samples decoded frames for blank or static scenes. A failed build stays in a hidden `.building-` directory. A successful build has `checks.json` and `review.png`. Automated checks cannot verify the plot, every transition, pronunciation or perceived loudness. Watch at phone size, listen with headphones and check the ending before sharing.

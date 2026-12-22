@@ -303,3 +303,9 @@ module.exports = (ctx, sec) => {
   time = sec
   return { inspector, dial, luggage, rays, gleam, star }
 }
+module.exports.kit = {
+  // prettier-ignore
+  ink, deep, teal, aqua, red, sun, gold, milk, paper, clamp, smooth, mix,
+  // prettier-ignore
+  push, out, finish, rect, oval, dot, line, path, star,
+}

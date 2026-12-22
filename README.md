@@ -7,7 +7,7 @@
 
 **Agent instructions:** When the user sends this link with “GO”, read [GO.md](GO.md) and follow it. Clone the repo if needed, run `node go.cjs setup` and guide the user through their first reel. If you can only chat, follow the chat-only path in GO.md.
 
-Create a short video on your computer with 2D animation, a 3D scene, music, narration and captions. One clone contains the local app, six ready-to-render starters, 630 C++ recipes with source and 163 HTML style guides.
+Create a short video on your computer with 2D animation, a 3D scene, music, narration and captions. One clone contains the local app, seven ready-to-render starters, 630 C++ recipes with source and 163 HTML style guides.
 
 ## Make your first reel
 
@@ -21,11 +21,11 @@ npm start
 
 On Windows you can double-click **go.cmd**. First launch downloads locked npm dependencies. If the browser stays closed, open the local address printed in the terminal. Keep the terminal open while you work.
 
-1. Pick a starter. Try **Orbit** for 3D or **Text** for a script on any topic.
+1. Pick a starter. Try **Duo** for two characters who act and talk, **Orbit** for 3D or **Text** for a script on any topic.
 2. Edit the title and script. Add one caption per line. Choose vertical or wide.
 3. Create a preview, check the frames and render a draft. Watch the MP4 before exporting at full size.
 
-![The Reel Studio editor with six scene starters and Orbit selected](docs/studio.png)
+![The Reel Studio editor with its scene starters and Orbit selected](docs/studio.png)
 
 ## Browse the style gallery
 
@@ -44,13 +44,14 @@ Open **Style gallery** at the top of the editor. Browse all 793 thumbnails, filt
 - **Other bots** — Run `node go.cjs job examples/reel.json --quality draft` using the [script schema](docs/reel.schema.json).
 - **Terminal** — Run `node go.cjs` for the menu or `node go.cjs demo` for a quick example.
 
-Read the [complete workflow](docs/workflow.md) for the style browser, reference clips, GPU options, speech, custom C++ shots and quality checks. Style guides help an agent author new scenes. The six starters have predefined actions.
+Read the [complete workflow](docs/workflow.md) for the style browser, reference clips, GPU options, speech, custom C++ shots and quality checks. Style guides help an agent author new scenes. The seven starters have predefined actions.
 
 ## Pick a starting point
 
 | Starter | What happens |
 | --- | --- |
 | `orbit` | A moon circles a ringed planet or you supply a rendered shot. |
+| `duo` | A fox and a cat argue over a bitten cookie, with expressions, lip movement and camera cuts. |
 | `story` | A courier gets a suspicious package back from a cat. |
 | `match` | A bird asks which star matches its striped example. |
 | `count` | Power up a workshop one bolt at a time. |
@@ -74,6 +75,9 @@ Wide videos reverse the dimensions. The default soundtrack is synthesized locall
 
 ## Go further
 
+* [Write the story](docs/story.md) covers ideas, cause and effect, beat sheets and pass or fail gates.
+* [Make the characters act](docs/acting.md) covers expressions, gestures, voices, effects and the stiffness check.
+* [Publishing copy](docs/publishing.md) covers titles, descriptions, tags and captions.
 * [How the production system works](docs/architecture.md) covers reference analysis, scripting, drawing, acting, sound and review.
 * [Commands and advanced tools](docs/advanced.md) covers custom animation, speech, editing existing clips, the SVG renderer and the bundled HTML video engine. The 163 style guides support agent-authored scenes and have additional setup requirements.
 * [Credits and versions](NOTICE.md) lists bundled projects and dependencies. Reel Studio code is [MIT licensed](LICENSE). You may make and publish videos using the starters. [Character rights remain reserved](CHARACTERS.md).

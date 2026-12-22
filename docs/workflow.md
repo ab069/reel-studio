@@ -4,7 +4,7 @@ Run `npm start` from the clone. Keep the terminal open. The page is served only 
 
 ## Start with the scene
 
-Choose Story, Match, Count or Puzzle for fixed 2D action, Text for animated captions, or Orbit for an animated 3D planet. Replace the script, choose the shape and length and create a preview. The opening thumbnail shows example text. The preview shows eight frames of your own project. Each new preview creates a project. Open project reloads a saved brief. Edits make a new take, so reattach media for that take. Render a draft first and review it before spending time on HD or Full.
+Choose Duo for two acting characters, Story, Match, Count or Puzzle for fixed 2D action, Text for animated captions, or Orbit for an animated 3D planet. Replace the script, choose the shape and length and create a preview. The opening thumbnail shows example text. The preview shows eight frames of your own project. Each new preview creates a project. Open project reloads a saved brief. Edits make a new take, so reattach media for that take. Render a draft first and review it before spending time on HD or Full.
 
 | Scene | Where it runs | How to choose |
 |---|---|---|
@@ -50,9 +50,9 @@ Open [Orbit on Colab](https://colab.research.google.com/github/ab069/reel-studio
 
 ## Sound
 
-The score is local. Attach a synchronized WAV, use local [Kokoro](advanced.md), or explicitly request ElevenLabs with `node go.cjs eleven ID`. Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in the local environment. Choose a premade voice supported by your plan. The command sends each spoken caption to ElevenLabs and consumes credits, even if a later line fails. Bracketed directions are silent. Shorten any line that overruns its cue. Free accounts lack cloning and commercial rights. Review [provider terms](https://elevenlabs.io/pricing) before publishing. Keep keys out of chat and scripts. The studio does not upload recordings to clone voices.
+The score is local. Attach a synchronized WAV, use local [Kokoro](advanced.md), or explicitly request ElevenLabs with `node go.cjs eleven ID`. Set ELEVENLABS_API_KEY and ELEVENLABS_VOICE_ID in the local environment. Choose a premade voice supported by your plan. Optional ELEVENLABS_VOICE_ID_PIP and ELEVENLABS_VOICE_ID_VALE give those speakers their own voices. The command sends each spoken caption to ElevenLabs and consumes credits, even if a later line fails. Bracketed directions are silent. Shorten any line that overruns its cue. Free accounts lack cloning and commercial rights. Review [provider terms](https://elevenlabs.io/pricing) before publishing. Keep keys out of chat and scripts. The studio does not upload recordings to clone voices.
 
 ## Before delivery
 
-Check the proof for readable text, correct answers, subject framing and abrupt cuts. Screen the draft at phone size with audio. Check pronunciation, caption timing, audio balance and the ending. Review checks.json and review.png in the export directory. The pipeline decodes both tracks, validates duration, frame count, dimensions, codecs and audio peaks, and samples motion and contrast. These checks can miss brief glitches and artistic mistakes. Fix the source and render a fresh take. Only successful checks promote a temporary build to a named export. No sharing is automatic.
+Check the proof for readable text, correct answers, subject framing and abrupt cuts. Screen the draft at phone size with audio. Check pronunciation, caption timing, audio balance and the ending. Review checks.json and review.png in the export directory. The pipeline decodes both tracks, validates duration, frame count, dimensions, codecs and audio peaks, samples motion and contrast, and lists stiff passages. These checks can miss brief glitches and artistic mistakes. Fix the source and render a fresh take. Only successful checks promote a temporary build to a named export. No sharing is automatic.
 

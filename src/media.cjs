@@ -143,6 +143,59 @@ function analyze(file, sheetFile) {
   return { ...info, times, palette, change, minContrast: Math.round(Math.min(...contrasts)) }
 }
 
+// Finds stiff passages. Limits were set on finished cartoons, at 6 frames a second.
+//   held shot   one shot runs too long without a cut
+//   stuck pose  for over 2 s the picture only repeats what the shot already showed
+// shortcut: it cannot tell good acting from bad, so a clean result still needs a look at the film.
+const RATE = 6
+function stiffness(frames, tall) {
+  const found = [],
+    size = frames[0]?.length || 1,
+    held = tall ? 8 : 16
+  const share = (a, b, by) => {
+    let n = 0
+    for (let k = 0; k < size; k++) if (Math.abs(a[k] - b[k]) > by) n++
+    return n / size
+  }
+  const cuts = [0]
+  for (let i = 1; i < frames.length; i++) if (share(frames[i], frames[i - 1], 25) > 0.45) cuts.push(i)
+  cuts.push(frames.length)
+  const sec = (i) => (i / RATE).toFixed(1)
+  for (let c = 0; c + 1 < cuts.length; c++) {
+    const a = cuts[c],
+      z = cuts[c + 1]
+    if ((z - a) / RATE > held) found.push('held shot ' + sec(a) + '-' + sec(z) + 's')
+    let start = -1
+    for (let i = a + RATE + 1; i <= z; i++) {
+      let stuck = false
+      if (i < z)
+        for (let j = Math.max(a, i - 12 * RATE); j < i - RATE && !stuck; j++)
+          stuck = share(frames[j], frames[i], 18) < 0.04
+      if (stuck && start < 0) start = i
+      if (!stuck && start >= 0) {
+        if ((i - start) / RATE > 2) found.push('stuck pose ' + sec(start) + '-' + sec(i) + 's')
+        start = -1
+      }
+    }
+  }
+  return found
+}
+// stage is the part of the frame that holds the animation, as fractions x, y, width, height.
+function motion(file, tall, [x, y, w, h] = [0, 0, 1, 1]) {
+  const [W, H] = tall && h === 1 ? [72, 128] : [128, 72]
+  const crop = 'crop=iw*' + w + ':ih*' + h + ':iw*' + x + ':ih*' + y
+  const raw = run(
+    ffmpeg,
+    ['-v', 'error', ...local, '-i', file, '-an', '-vf'].concat(
+      ['fps=' + RATE + ',' + crop + ',scale=' + W + ':' + H + ':flags=area'],
+      ['-pix_fmt', 'gray', '-f', 'rawvideo', 'pipe:1'],
+    ),
+  )
+  const frames = []
+  for (let i = 0; i + W * H <= raw.length; i += W * H) frames.push(raw.subarray(i, i + W * H))
+  return stiffness(frames, tall)
+}
+
 function verify(file, expected, sheetFile) {
   const result = analyze(file, sheetFile)
   const { width, height, fps, duration } = expected
@@ -175,6 +228,7 @@ function verify(file, expected, sheetFile) {
   for (let i = 0; i < pcm.length; i += 2) peak = Math.max(peak, Math.abs(pcm.readInt16LE(i)))
   if (peak < 100 || peak >= 32767) errors.push('silent or clipped audio')
   if (errors.length) throw Error('Check failed for ' + errors.join(', '))
-  return { ...result, peakDb: Number((20 * Math.log10(peak / 32768)).toFixed(2)), decoded: true }
+  const stiff = motion(file, height > width, expected.stage)
+  return { ...result, stiff, peakDb: Number((20 * Math.log10(peak / 32768)).toFixed(2)), decoded: true }
 }
-module.exports = { root, run, ffmpeg, ffprobe, probe, analyze, verify }
+module.exports = { root, run, ffmpeg, ffprobe, probe, analyze, verify, stiffness }

@@ -2,6 +2,8 @@ const cast = require('./rigs/cast.cjs')
 const bird = require('./rigs/bird.cjs')
 const worker = require('./rigs/worker.cjs')
 const station = require('./rigs/station.cjs')
+const acting = require('./rigs/acting.cjs')
+const { levelAt, chatter } = require('./sound.cjs')
 const { sin, cos, PI } = Math
 const navy = '#171932',
   milk = '#fff7dd',
@@ -184,10 +186,99 @@ function explainer({ g, beat, u, i, b, t }) {
   box(g, -122, 90, 244 * unit(u * 2 + 0.02), 8, 4, '#fc6843')
   g.restore()
 }
-const scenes = { story, match, count, puzzle, explainer }
+// Pip finds a bite in the last cookie. Vale has crumbs on the chin and something behind her back.
+function cookie(g, x, y, r, bite) {
+  g.save()
+  g.translate(x, y)
+  g.beginPath()
+  if (bite) {
+    g.arc(0, 0, r, -0.15, 2 * PI - 1.25)
+    for (const [a, q] of [[-1.05, 0.62], [-0.7, 0.5], [-0.35, 0.62]]) g.arc(r * q * cos(a) * 1.25, r * q * sin(a) * 1.25, r * 0.24, a - 1.4, a + 1.4, true)
+    g.closePath()
+  } else g.arc(0, 0, r, 0, 2 * PI)
+  g.fillStyle = '#e2a052'
+  g.fill()
+  g.lineWidth = 5
+  g.strokeStyle = '#10303c'
+  g.stroke()
+  for (const [a, q] of [[2.6, 0.55], [1.5, 0.6], [3.9, 0.55], [0.6, 0.55], [0, 0.05]])
+    dot(g, r * q * cos(a), r * q * sin(a), r * 0.13, '#5b2f2b')
+  if (!bite) for (const a of [-1.9, -0.9]) dot(g, r * 0.6 * cos(a), r * 0.6 * sin(a), r * 0.13, '#5b2f2b')
+  g.restore()
+}
+function duo({ g, t, b, talk, acting }) {
+  const { actor, HANDS } = acting(g, t)
+  const at = (i, dt = 0) => (i < b.beats.length ? b.beats[i].at + dt : b.duration + 1)
+  const reveal = at(4, 0.35),
+    given = ease((t - reveal) * 3.2)
+  // Cut on each line. Wide to see both, close for the lie and the confession.
+  const [cx, cy, zoom] =
+    t < at(1) ? [270 - 8 * ease(t / 2), 458, 1.02 + 0.1 * ease(t / 2)]
+    : t < at(2) ? [385, 440, 1.72 + 0.05 * (t - at(1))]
+    : t < at(3) ? (t < at(2, 0.7) ? [160, 440, 1.75] : [282, 452, 1.18])
+    : t < at(4) ? [385, 446, 1.6 + 0.05 * (t - at(3))]
+    : [270, 456, 1.02 + 0.08 * ease((t - at(4)) / 2)]
+  g.save()
+  g.translate(270, 458)
+  g.scale(zoom, zoom)
+  g.translate(-cx, -cy)
+  box(g, -200, 100, 940, 508, 0, '#ffd9a0')
+  for (let i = 0; i < 12; i++) box(g, -180 + i * 80, 100, 36, 508, 0, '#ffcf8c')
+  box(g, 196, 262, 148, 128, 14, '#8fdcf0', '#10303c')
+  dot(g, 306, 298, 15, '#fff7dc')
+  box(g, 266, 262, 7, 128, 0, '#10303c')
+  box(g, -200, 468, 940, 140, 0, '#e07a52')
+  box(g, -200, 460, 940, 16, 0, '#10303c')
+  for (let i = 0; i < 8; i++) box(g, -160 + i * 112, 494, 88, 92, 10, '#cd6643')
+  box(g, -200, 608, 940, 200, 0, '#7f4a4d')
+  box(g, -200, 604, 940, 8, 0, '#10303c')
+
+  if (given <= 0) cookie(g, 464, 560, 43)
+  const crumbs = (x, y) => {
+    for (const [dx, dy, r] of [[-30, -3, 5], [27, 4, 6], [-22, 9, 4], [33, -9, 4]])
+      dot(g, x + dx, y + dy, r, '#b8702f', '#10303c')
+  }
+  const pip = [
+    [0, { x: 148, y: 642, s: 0.98, e: 'shock', turn: 0.5, px: 0.7, py: 0.2, lean: -0.08, R: [70, -98], rh: 'grip', L: [-84, -150], lh: 'open' }],
+    [at(0, 0.7), { e: 'angry', lean: 0.1, R: [76, -112], L: [-58, -66], lh: 'grip', px: 0.9, py: 0 }],
+    [at(1, 0.4), { e: 'confused', px: 0.4, py: 0.5, ht: 0.1, lean: 0 }],
+    [at(2), { e: 'confused', px: 0.9, py: 0.1, turn: 0.6, lean: 0.1 }],
+    [at(2, 0.7), { e: 'angry', R: [34, -34], L: [122, -132], lh: 'point', body: 0.7, lean: 0.17, px: 1, ht: -0.04 }],
+    [at(3, 0.5), { e: 'sad', L: [-40, -30], lh: 'rest', body: 0.2, lean: 0, ht: 0.12, py: 0.4 }],
+    [at(4, 0.1), { e: 'worried', R: [70, -90], ht: 0, py: 0.1, px: 0.8 }],
+    [reveal + 0.2, { e: 'shock', lean: -0.12, L: [-84, -160], lh: 'open' }],
+    [reveal + 0.85, { e: 'happy', ...HANDS.cheer, R: [70, -170], rh: 'grip', lean: 0.04, px: 0.9, py: 0.2 }, { hop: 26 }],
+  ]
+  const vale = [
+    [0, { x: 392, y: 642, s: 0.98, face: -1, e: 'calm', turn: 0.4, px: 0.5, L: [-66, -56], lh: 'grip', R: [46, -60], rh: 'rest', mark: crumbs }],
+    [at(0, 0.8), { e: 'worried', px: 0.8, lean: -0.05 }],
+    [at(1), { e: 'sly', turn: 0.3, px: -0.7, py: -0.4, ht: -0.08, R: [96, -84], rh: 'flat' }],
+    [at(1, 1.1), { px: 0.8, py: 0, e: 'happy' }],
+    [at(2, 0.75), { e: 'shock', lean: -0.14, R: [70, -40], rh: 'open', px: 0.5, py: 0.6 }],
+    [at(3), { e: 'sad', turn: 0.2, px: 0.1, py: 0.9, ht: 0.14, R: [38, -40], rh: 'rest', lean: 0.04 }],
+    [at(3, 1), { e: 'worried', px: 0.8, py: 0, ht: 0.02 }],
+    [at(4), { e: 'sly', turn: 0.5, px: 0.9, lean: 0.05 }],
+    [reveal, { e: 'happy', L: [60, -96], lh: 'grip', R: [112, -100], rh: 'grip', body: 0.5, lean: 0.12 }],
+    [reveal + 1, { e: 'proud', lean: 0.04 }],
+  ]
+  actor('vale', vale, talk('vale'), given > 0 ? (l, r) => cookie(g, (l[0] + r[0]) / 2 + 4, (l[1] + r[1]) / 2 - 12, 43) : null)
+  actor('pip', pip, talk('pip'), (l, r) => cookie(g, r[0] + 8, r[1] - 20, 27, true))
+  if (t > at(2, 0.75) && t < at(2, 1.5)) {
+    g.strokeStyle = '#fff7dc'
+    g.lineWidth = 5
+    for (const a of [-0.6, 0, 0.6]) {
+      g.beginPath()
+      g.moveTo(330 - 20 * cos(a), 520 + 30 * sin(a))
+      g.lineTo(330 - 42 * cos(a), 520 + 52 * sin(a))
+      g.stroke()
+    }
+  }
+  g.restore()
+}
+const scenes = { duo, story, match, count, puzzle, explainer }
 
 // Shared stage uses 540 by 960 units, with action between y=250 and y=660.
-function frame(canvas, b, t, custom, prepared = false) {
+function frame(canvas, b, t, custom, prepared = false, levels = null) {
   const g = canvas.getContext('2d'),
     wide = b.format === 'wide',
     width = wide ? 960 : 540
@@ -232,6 +323,7 @@ function frame(canvas, b, t, custom, prepared = false) {
   }
   const bg = g.createLinearGradient(0, 0, width, wide ? 540 : 960)
   const colors = {
+    duo: ['#7b3b5e', '#2c2350'],
     orbit: ['#111827', '#060b20'],
     story: ['#663592', '#45275f'],
     match: ['#1f999b', '#06476a'],
@@ -256,7 +348,9 @@ function frame(canvas, b, t, custom, prepared = false) {
   g.roundRect(14, 234, 512, 448, 38)
   g.clip()
   const draw = custom || scenes[b.type]
-  draw({ g, t, b, p, u, i, beat, cast, bird, worker, station, words, dot, box, scenes })
+  // Mouth opening for a speaker, from voice.wav when there is one.
+  const talk = (who) => (beat.who === who ? (levels ? levelAt(levels, t) : chatter(beat, t)) : 0)
+  draw({ g, t, b, p, u, i, beat, cast, bird, worker, station, acting, talk, words, dot, box, scenes })
   g.restore()
   const cx = wide ? 210 : 270
   const textColor = milk
@@ -269,7 +363,7 @@ function frame(canvas, b, t, custom, prepared = false) {
       (wide ? 292 : 765) + 4 * (1 - ease(u * 6)),
       wide ? 340 : 442,
       wide ? 29 : 34,
-      textColor,
+      { pip: '#ffc79a', vale: '#a8ecd8' }[beat.who] || textColor,
       3,
       'StudioBold',
     )
