@@ -1,5 +1,22 @@
 # Make the characters act
 
+## Direct them from the script
+
+In the `duo` starter, put a mood after the name. The character pulls the face and gestures, the other one reacts, and the camera cuts. No code is needed.
+
+```text
+Pip (shock): My umbrella is gone!
+Vale (calm): Did you check the hall?
+Pip (angry): You are holding it!
+Vale (sly): This? This is a cane.
+```
+
+Moods are `calm` `happy` `worried` `shock` `angry` `sad` `sly` `confused` `proud` `strain`. Without a mood, a question looks confused and anything else looks calm. A line with no name is narration, and both characters listen. `shock`, `angry`, `sly` and `proud` add a sound when the mood starts. Edit `sfx` in `brief.json` to change it, or `mood` to change a face.
+
+The cookie scene plays only with its original captions. Other scripts share its kitchen and costumes but have no props. For props or another place, write a custom scene as below.
+
+## Write a custom scene
+
 The `duo` starter uses two acting rigs, Pip the fox and Vale the cat. Any custom scene can use them. A pose is a pure function of time, so a proof and the final film agree.
 
 ```js

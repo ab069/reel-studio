@@ -4,7 +4,7 @@ Run `npm start` from the clone. Keep the terminal open. The page is served only 
 
 ## Start with the scene
 
-Choose Duo for two acting characters, Story, Match, Count or Puzzle for fixed 2D action, Text for animated captions, or Orbit for an animated 3D planet. Replace the script, choose the shape and length and create a preview. The opening thumbnail shows example text. The preview shows eight frames of your own project. Each new preview creates a project. Open project reloads a saved brief. Edits make a new take, so reattach media for that take. Render a draft first and review it before spending time on HD or Full.
+Choose Duo for two characters who act out your dialogue, Story, Match, Count or Puzzle for fixed 2D action, Text for animated captions, or Orbit for an animated 3D planet. Replace the script, choose the shape and length and create a preview. The opening thumbnail shows example text. The preview shows eight frames of your own project. Each new preview creates a project. Open project reloads a saved brief. Edits make a new take, so reattach media for that take. Render a draft first and review it before spending time on HD or Full.
 
 | Scene | Where it runs | How to choose |
 |---|---|---|

@@ -3,6 +3,8 @@ const bird = require('./rigs/bird.cjs')
 const worker = require('./rigs/worker.cjs')
 const station = require('./rigs/station.cjs')
 const acting = require('./rigs/acting.cjs')
+const { direct } = require('./direct.cjs')
+const { isCookie } = require('./brief.cjs')
 const { levelAt, chatter } = require('./sound.cjs')
 const { sin, cos, PI } = Math
 const navy = '#171932',
@@ -206,7 +208,20 @@ function cookie(g, x, y, r, bite) {
   if (!bite) for (const a of [-1.9, -0.9]) dot(g, r * 0.6 * cos(a), r * 0.6 * sin(a), r * 0.13, '#5b2f2b')
   g.restore()
 }
+function kitchen(g) {
+  box(g, -200, 100, 940, 508, 0, '#ffd9a0')
+  for (let i = 0; i < 12; i++) box(g, -180 + i * 80, 100, 36, 508, 0, '#ffcf8c')
+  box(g, 196, 262, 148, 128, 14, '#8fdcf0', '#10303c')
+  dot(g, 306, 298, 15, '#fff7dc')
+  box(g, 266, 262, 7, 128, 0, '#10303c')
+  box(g, -200, 468, 940, 140, 0, '#e07a52')
+  box(g, -200, 460, 940, 16, 0, '#10303c')
+  for (let i = 0; i < 8; i++) box(g, -160 + i * 112, 494, 88, 92, 10, '#cd6643')
+  box(g, -200, 608, 940, 200, 0, '#7f4a4d')
+  box(g, -200, 604, 940, 8, 0, '#10303c')
+}
 function duo({ g, t, b, talk, acting }) {
+  if (!isCookie(b.beats)) return dialogue({ g, t, b, talk, acting })
   const { actor, HANDS } = acting(g, t)
   const at = (i, dt = 0) => (i < b.beats.length ? b.beats[i].at + dt : b.duration + 1)
   const reveal = at(4, 0.35),
@@ -222,17 +237,7 @@ function duo({ g, t, b, talk, acting }) {
   g.translate(270, 458)
   g.scale(zoom, zoom)
   g.translate(-cx, -cy)
-  box(g, -200, 100, 940, 508, 0, '#ffd9a0')
-  for (let i = 0; i < 12; i++) box(g, -180 + i * 80, 100, 36, 508, 0, '#ffcf8c')
-  box(g, 196, 262, 148, 128, 14, '#8fdcf0', '#10303c')
-  dot(g, 306, 298, 15, '#fff7dc')
-  box(g, 266, 262, 7, 128, 0, '#10303c')
-  box(g, -200, 468, 940, 140, 0, '#e07a52')
-  box(g, -200, 460, 940, 16, 0, '#10303c')
-  for (let i = 0; i < 8; i++) box(g, -160 + i * 112, 494, 88, 92, 10, '#cd6643')
-  box(g, -200, 608, 940, 200, 0, '#7f4a4d')
-  box(g, -200, 604, 940, 8, 0, '#10303c')
-
+  kitchen(g)
   if (given <= 0) cookie(g, 464, 560, 43)
   const crumbs = (x, y) => {
     for (const [dx, dy, r] of [[-30, -3, 5], [27, 4, 6], [-22, 9, 4], [33, -9, 4]])
@@ -273,6 +278,23 @@ function duo({ g, t, b, talk, acting }) {
       g.stroke()
     }
   }
+  g.restore()
+}
+// Any other duo script. The moods in brief.json choose the poses and the cuts.
+function dialogue({ g, t, b, talk, acting }) {
+  const { actor } = acting(g, t),
+    { keys, shots } = direct(b)
+  const [from, shot] = shots.findLast(([at]) => t >= at)
+  const [cx, cy, zoom] = { two: [270, 456, 1.02], pip: [165, 440, 1.6], vale: [380, 440, 1.6] }[shot]
+  const push = zoom + 0.05 * ease((t - from) / 2.4)
+  g.save()
+  g.translate(270, 458)
+  g.scale(push, push)
+  g.translate(-cx, -cy)
+  kitchen(g)
+  // Whoever speaks stands in front, so a pointing arm is never hidden.
+  const who = b.beats.findLast((x) => t >= x.at).who
+  for (const name of who === 'vale' ? ['pip', 'vale'] : ['vale', 'pip']) actor(name, keys[name], talk(name))
   g.restore()
 }
 const scenes = { duo, story, match, count, puzzle, explainer }

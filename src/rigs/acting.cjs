@@ -203,4 +203,4 @@ const HANDS={
 // Stage point to a hand target, for touching something in the scene.
 const reach=(p,x,y)=>[(x-p.x)*(p.face??1)/(p.s??1),(y-p.y)/(p.s??1)]
 module.exports=(ctx,sec)=>{g=ctx;t=sec;station(ctx,sec);return {actor,reach,FACES,HANDS}}
-module.exports.play=play
+Object.assign(module.exports,{play,FACES,HANDS})
